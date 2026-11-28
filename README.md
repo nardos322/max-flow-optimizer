@@ -2,6 +2,8 @@
 
 Demo local para asignar dias de feriado a medicos usando modelos de flujo. El proyecto combina un motor C++ reutilizable, una API TypeScript y una UI React para cargar instancias, resolver factibilidad, optimizar por equidad, persistir corridas, consultar historial y exportar resultados.
 
+**Demo anual de feriados argentinos.** Con las mismas disponibilidades, ambos modos cubren las 47 guardias. En Factibilidad, cada médico recibe entre 0 y 6 guardias. En Equidad, entre 3 y 4. Podés reproducir la comparación con el [fixture anual](packages/test-data/input/argentina-holiday-guards-2026.json) y el [guion de la demo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano).
+
 P2a (optimizacion por equidad) ya esta integrada en `main` y verificada con Docker Compose. P2b (preferencias de turno) es el ultimo bloque previsto de P2 y esta pendiente de especificacion.
 
 ## Tech Stack
@@ -93,15 +95,15 @@ Fuera del alcance actual:
 ```mermaid
 flowchart LR
   UI["apps/web<br/>React + Vite"] -->|"HTTP: resolver / consultar historial"| API["apps/api<br/>Express + TypeScript"]
-  API -->|"POST /solve"| VALIDATE["Validar request<br/>1. schema<br/>2. dominio"]
+  API -->|"POST /v1/solve"| VALIDATE["Validar request<br/>1. schema<br/>2. dominio"]
   VALIDATE -->|"valido"| ENGINE["services/engine-cpp<br/>stdin/stdout JSON<br/>max-flow + min-cost"]
-  VALIDATE -->|"invalido: error HTTP;<br/>el engine no se ejecuta"| RESPONSE["Respuesta HTTP JSON"]
-  ENGINE -->|"respuesta JSON"| POSTPROCESS["Validar respuesta del engine<br/>y enriquecer diagnosticos"]
+  VALIDATE -->|"entrada inválida · HTTP 400"| RESPONSE["Respuesta HTTP JSON"]
+  ENGINE -->|"factible o infactible"| POSTPROCESS["Validar respuesta del engine<br/>y enriquecer diagnosticos"]
   POSTPROCESS -->|"persistencia habilitada"| SQLITE["SQLite<br/>historial local"]
-  POSTPROCESS -. "persistencia deshabilitada" .-> RESPONSE
+  POSTPROCESS -->|"persistencia deshabilitada"| RESPONSE
   SQLITE --> RESPONSE
   RESPONSE -->|"HTTP"| UI
-  API <-->|"GET /runs y persistencia de corridas"| SQLITE
+  API <-->|"GET /v1/runs y /v1/runs/:runId"| SQLITE
   UI -. "schemas y tipos compartidos" .-> CONTRACTS["packages/contracts<br/>Schemas Zod + tipos"]
   VALIDATE -. "schema de request" .-> CONTRACTS
   POSTPROCESS -. "schema de response" .-> CONTRACTS
@@ -111,7 +113,9 @@ flowchart LR
   FIXTURES -. "datos de prueba" .-> TESTS["Pruebas<br/>contracts, API y engine"]
 ```
 
-Las flechas continuas muestran el flujo de ejecucion; las punteadas, dependencias compartidas o uso de fixtures. La validacion del servidor ocurre antes de invocar el motor.
+Las flechas continuas muestran el flujo de ejecución. Las punteadas indican dependencias compartidas o uso de fixtures.
+
+Una **entrada inválida** falla la validación de esquema o dominio y la API devuelve HTTP 400 antes de ejecutar el motor. Una **planificación infactible** pasa ambas validaciones, pero el motor determina que no puede cubrir todas las guardias con las restricciones dadas. La API devuelve HTTP 200 con el diagnóstico y guarda la corrida si la persistencia está habilitada.
 
 ## Estructura
 
