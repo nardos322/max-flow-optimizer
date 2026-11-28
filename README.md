@@ -92,16 +92,26 @@ Fuera del alcance actual:
 
 ```mermaid
 flowchart LR
-  UI["apps/web<br/>React + Vite"] -->|"POST /v1/solve"| API["apps/api<br/>Express + TypeScript"]
-  API -->|"stdin JSON wrapper<br/>requestId + input"| ENGINE["services/engine-cpp<br/>max-flow + min-cost"]
-  API --> SQLITE["SQLite<br/>historial local"]
-  API -. "schemas y tipos compartidos" .-> CONTRACTS["packages/contracts<br/>Schemas Zod + tipos"]
-  API -. "validacion semantica" .-> DOMAIN["packages/domain<br/>Reglas compartidas"]
-  UI -. "schemas y tipos compartidos" .-> CONTRACTS
-  UI -. "validacion local del borrador" .-> DOMAIN
+  UI["apps/web<br/>React + Vite"] -->|"HTTP: resolver / consultar historial"| API["apps/api<br/>Express + TypeScript"]
+  API -->|"POST /solve"| VALIDATE["Validar request<br/>1. schema<br/>2. dominio"]
+  VALIDATE -->|"valido"| ENGINE["services/engine-cpp<br/>stdin/stdout JSON<br/>max-flow + min-cost"]
+  VALIDATE -->|"invalido: error HTTP;<br/>el engine no se ejecuta"| RESPONSE["Respuesta HTTP JSON"]
+  ENGINE -->|"respuesta JSON"| POSTPROCESS["Validar respuesta del engine<br/>y enriquecer diagnosticos"]
+  POSTPROCESS -->|"persistencia habilitada"| SQLITE["SQLite<br/>historial local"]
+  POSTPROCESS -. "persistencia deshabilitada" .-> RESPONSE
+  SQLITE --> RESPONSE
+  RESPONSE -->|"HTTP"| UI
+  API <-->|"GET /runs y persistencia de corridas"| SQLITE
+  UI -. "schemas y tipos compartidos" .-> CONTRACTS["packages/contracts<br/>Schemas Zod + tipos"]
+  VALIDATE -. "schema de request" .-> CONTRACTS
+  POSTPROCESS -. "schema de response" .-> CONTRACTS
+  UI -. "validacion local del borrador" .-> DOMAIN["packages/domain<br/>Reglas semanticas"]
+  VALIDATE -. "validacion semantica en servidor" .-> DOMAIN
   FIXTURES["packages/test-data<br/>Fixtures canonicos"] -. "importacion manual para demo" .-> UI
   FIXTURES -. "datos de prueba" .-> TESTS["Pruebas<br/>contracts, API y engine"]
 ```
+
+Las flechas continuas muestran el flujo de ejecucion; las punteadas, dependencias compartidas o uso de fixtures. La validacion del servidor ocurre antes de invocar el motor.
 
 ## Estructura
 
