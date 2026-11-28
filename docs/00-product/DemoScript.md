@@ -93,5 +93,4 @@ Las fechas se basan en el [calendario nacional 2026](https://www.argentina.gob.a
 - "Los diagnosticos explican por que una instancia no se puede cubrir."
 - "La demo es reproducible con casos factible/infactible y Docker Compose."
 
-## 5. Artefacto visual
-- Imagen del flujo completo: `docs/00-product/assets/demo-flow.png`.
+El [recorrido por el planificador](../../README.md#recorrido-por-el-planificador) indica qué abrir en cada pantalla para reproducir la demo anual.
