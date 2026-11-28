@@ -40,6 +40,7 @@ docs/
 - `00-product/ReleaseChecklist.md`: checklist de salida.
 - `00-product/DemoScript.md`: guion de demo para portfolio.
 - `00-product/FrontendSpec.md`: contrato visual y de componentes del frontend.
+- [00-product/PlannerUXSpec.md](00-product/PlannerUXSpec.md): alcance y criterios de aceptación de las mejoras de UX del Planificador.
 
 ### `10-model`
 - `10-model/Model.md`: formulacion, correctitud y complejidad.

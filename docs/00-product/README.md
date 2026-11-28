@@ -12,5 +12,6 @@ Documentos de alcance, plan y entrega del MVP, P1 y P2a.
 - [P2ImplementationRoute.md](P2ImplementationRoute.md): etapas de implementacion de P2a.
 - `ImplementationRoute.md`: tareas secuenciadas para implementar.
 - `FrontendSpec.md`: contrato visual y de componentes del frontend.
+- [PlannerUXSpec.md](PlannerUXSpec.md): mejoras del Planificador, diagnóstico, disponibilidad y navegación móvil.
 - [ReleaseChecklist.md](ReleaseChecklist.md): criterios de cierre del MVP, P1 y P2a, incluida la prueba con Docker Compose.
 - `DemoScript.md`: guion de demo para portfolio.

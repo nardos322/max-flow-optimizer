@@ -41,6 +41,10 @@ Ruta de implementacion: `docs/00-product/P2ImplementationRoute.md`.
 6. Soporte multi-hospital (tenantId).
 7. RBAC basico (admin/viewer).
 
+## Mejoras de interfaz
+
+- [Mejoras de UX del Planificador](PlannerUXSpec.md): priorizar cobertura y equidad, orientar la corrección de casos infactibles y simplificar la carga de disponibilidad y la navegación móvil.
+
 ## Criterio de entrada a sprint
 Cada item debe incluir:
 - objetivo claro,
