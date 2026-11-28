@@ -15,6 +15,8 @@ Planificador de guardias médicas para feriados. A partir de las fechas, la disp
 
 **Demo anual de feriados argentinos.** Con las mismas disponibilidades, ambos modos cubren las 47 guardias. En Factibilidad, cada médico recibe entre 0 y 6 guardias. En Equidad, entre 3 y 4. Podés reproducir la comparación con el [fixture anual](packages/test-data/input/argentina-holiday-guards-2026.json) y el [guion de la demo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano).
 
+![Planificador en modo Equidad con 47 de 47 guardias cubiertas y entre 3 y 4 guardias por médico](docs/00-product/assets/equidad-anual.png)
+
 ## Problema que resuelve
 
 En muchos equipos operativos hay que cubrir una lista de turnos, dias criticos o tareas obligatorias con personas disponibles, respetando restricciones simples pero estrictas. En este MVP, el caso concreto es la asignacion de feriados a medicos:

@@ -4,6 +4,12 @@
 
 **P2b pendiente de especificación.** El alcance previsto es usar las preferencias de turno para desempatar asignaciones con el mismo costo de equidad. Es el último bloque previsto para cerrar P2. El próximo paso es documentar el comportamiento esperado, el impacto en los contratos y los criterios de aceptación antes de implementar.
 
+### Preguntas para la especificación de P2b
+
+1. **¿Qué puede preferir cada médico?** Definir si elige una fecha o un período y cómo se expresa esa elección. La disponibilidad sigue siendo obligatoria para asignarle una guardia.
+2. **¿Cuándo interviene la preferencia?** Documentar un desempate con dos fechas de períodos distintos y dos médicos disponibles para ambas. Si cada médico cubre una guardia, intercambiar las fechas mantiene la cobertura y el costo de equidad.
+3. **¿Cómo se verifica el resultado?** En ese ejemplo, dar a cada médico una fecha preferida distinta. Si se adopta la preferencia por fecha, el resultado esperado cubre ambas guardias, conserva una por médico y satisface las dos preferencias. Si se elige otra unidad, adaptar el ejemplo antes de implementar.
+
 ## Politica de uso
 - Todo item nuevo entra aqui primero.
 - Antes de iniciar su implementacion, enlazar la especificacion segun las [convenciones de trabajo](../40-quality/WorkflowConventions.md#5-reglas-de-documentacion).
