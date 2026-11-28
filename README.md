@@ -123,12 +123,21 @@ Prerequisitos:
 - Ninja `1.11.1` o superior
 - compilador C++20
 
-Setup:
+### Configuracion inicial
+
+Ejecutar una vez despues de clonar el repositorio. Los comandos instalan las dependencias y crean los archivos locales de entorno:
 
 ```bash
 pnpm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
+```
+
+### Primer arranque
+
+Compila el motor C++ y levanta la API y la web:
+
+```bash
 pnpm run dev:full
 ```
 
@@ -137,11 +146,13 @@ URLs locales:
 - Web: `http://127.0.0.1:4173`
 - API: `http://127.0.0.1:3000`
 
-`pnpm run dev:full` compila el engine C++ antes de levantar API y web. Para desarrollo diario, si el engine ya esta compilado, se puede usar:
+En los siguientes arranques, si el motor ya esta compilado, basta con:
 
 ```bash
 pnpm dev
 ```
+
+Si cambias el motor o necesitas recompilarlo, vuelve a usar `pnpm run dev:full`.
 
 Demo con Docker Compose:
 
