@@ -32,6 +32,27 @@ const runDetail: RunDetailV1 = {
 };
 
 describe('appStateReducer', () => {
+  it('reviews the affected period without clearing the result until availability changes', () => {
+    const solved = appStateReducer(
+      appStateReducer(initialAppState, { type: 'loadFixture' }),
+      { type: 'solveSuccess', result: runDetail.response }
+    );
+    const review = appStateReducer(solved, { type: 'reviewAvailability', periodId: 'p2' });
+
+    expect(review.activeSection).toBe('medics');
+    expect(review.availabilityReviewPeriodId).toBe('p2');
+    expect(review.instanceDraft).toBe(solved.instanceDraft);
+    expect(review.lastSolveResult).toBe(solved.lastSolveResult);
+
+    const edited = appStateReducer(review, { type: 'toggleAvailability', medicId: 'm2', dayId: 'd3' });
+
+    expect(edited.availabilityReviewPeriodId).toBe('p2');
+    expect(edited.lastSolveResult).toBeNull();
+    expect(edited.instanceDraft.availability).toContainEqual({ medicId: 'm2', dayId: 'd3' });
+    expect(appStateReducer(edited, { type: 'setActiveSection', section: 'planner' }).availabilityReviewPeriodId).toBeNull();
+    expect(appStateReducer(edited, { type: 'loadFixture' }).availabilityReviewPeriodId).toBeNull();
+  });
+
   it('loads the canonical fixture and clears previous solve state', () => {
     const nextState = appStateReducer(
       {

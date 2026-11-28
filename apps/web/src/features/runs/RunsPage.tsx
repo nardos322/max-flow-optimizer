@@ -56,7 +56,7 @@ export function RunsPage() {
         </PrimaryButton>
       }
     >
-      <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <Panel
           title="Corridas"
           subtitle="Ordenadas por fecha de creacion descendente."
@@ -91,16 +91,16 @@ export function RunsPage() {
             ) : null}
 
             {items.length > 0 ? (
-              <div className="overflow-x-auto">
+              <div role="region" aria-label="Tabla de corridas" tabIndex={0} className="overflow-x-auto">
                 <table className="min-w-full text-left text-sm">
                   <thead className="text-slate-500">
                     <tr>
-                      <th className="pb-3 font-medium">createdAt</th>
-                      <th className="pb-3 font-medium">instanceId</th>
-                      <th className="pb-3 font-medium">status</th>
-                      <th className="pb-3 font-medium">flow</th>
-                      <th className="pb-3 font-medium">runtime</th>
-                      <th className="pb-3 font-medium">accion</th>
+                      <th className="pb-3 font-medium">Fecha de corrida</th>
+                      <th className="pb-3 font-medium">Borrador</th>
+                      <th className="pb-3 font-medium">Estado</th>
+                      <th className="pb-3 font-medium">Cobertura</th>
+                      <th className="pb-3 font-medium">Tiempo</th>
+                      <th className="pb-3 font-medium">Acción</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200">

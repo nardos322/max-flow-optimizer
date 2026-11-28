@@ -16,6 +16,7 @@ import {
 
 export const initialAppState: AppState = {
   activeSection: 'periods',
+  availabilityReviewPeriodId: null,
   instanceDraft: createEmptyDraft(),
   lastSolveResult: null,
   lastSolveError: null,
@@ -34,12 +35,18 @@ export function appStateReducer(state: AppState, action: AppAction): AppState {
     case 'setActiveSection':
       return {
         ...state,
-        activeSection: action.section
+        activeSection: action.section,
+        availabilityReviewPeriodId: null
       };
+    case 'reviewAvailability':
+      return { ...state, activeSection: 'medics', availabilityReviewPeriodId: action.periodId };
     case 'loadFixture':
-      return resetSolveState(state, action.variant === 'infeasible' ? INFEASIBLE_FIXTURE_DRAFT : FIXTURE_DRAFT);
+      return resetSolveState(
+        { ...state, availabilityReviewPeriodId: null },
+        action.variant === 'infeasible' ? INFEASIBLE_FIXTURE_DRAFT : FIXTURE_DRAFT
+      );
     case 'replaceDraft':
-      return resetSolveState(state, replaceDraft(action.draft));
+      return resetSolveState({ ...state, availabilityReviewPeriodId: null }, replaceDraft(action.draft));
     case 'setInstanceMeta':
       return resetSolveState(state, setInstanceMeta(state.instanceDraft, action.patch));
     case 'upsertPeriod':
@@ -129,6 +136,7 @@ export function appStateReducer(state: AppState, action: AppAction): AppState {
       return {
         ...resetSolveState(state, replaceDraft(action.run.input)),
         activeSection: 'planner',
+        availabilityReviewPeriodId: null,
         optimizationObjective: action.run.input.optimization?.objective ?? 'none',
         selectedRun: action.run
       };

@@ -16,6 +16,7 @@ export type ApiErrorDetails = ApiErrorV1['error'];
 
 export type AppState = {
   activeSection: AppSection;
+  availabilityReviewPeriodId: string | null;
   instanceDraft: InstanceDraft;
   lastSolveResult: SolveResponseV1 | null;
   lastSolveError: ApiErrorDetails | null;

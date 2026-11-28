@@ -1,94 +1,75 @@
+import { useState } from 'react';
 import type { SolveResponseV1 } from '@maxflow/contracts/v1';
 
 import { downloadTextFile } from '../../../shared/browser/index.js';
 import type { DayAssignmentRow } from '../../../types.js';
-import { EmptyState, Panel, PrimaryButton } from '../../../shared/ui/index.js';
+import { Field, Panel, PrimaryButton, SelectInput } from '../../../shared/ui/index.js';
 
-export function AssignmentResultPanel({
-  assignmentRows,
-  csvContent,
-  lastSolveResult
-}: {
-  assignmentRows: DayAssignmentRow[];
-  csvContent: string | null;
-  lastSolveResult: SolveResponseV1 | null;
-}) {
+export function AssignmentResultPanel({ assignmentRows }: { assignmentRows: DayAssignmentRow[] }) {
+  const [periodId, setPeriodId] = useState('');
+  const orderedRows = [...assignmentRows].sort(
+    (left, right) => left.date.localeCompare(right.date) || left.dayId.localeCompare(right.dayId)
+  );
+  const periodIds = [...new Set(orderedRows.map((row) => row.periodId))];
+  const visibleRows = periodId ? orderedRows.filter((row) => row.periodId === periodId) : orderedRows;
+
   return (
-    <Panel title="Resultado" subtitle="La tabla solo aparece cuando la corrida es factible.">
-      {!lastSolveResult ? (
-        <EmptyState title="Sin resultado" message="Ejecuta una corrida para ver asignaciones, metricas y exportaciones." />
-      ) : lastSolveResult.feasible ? (
-        <div className="space-y-4">
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-slate-500">
-                <tr>
-                  <th className="pb-3 font-medium">dayId</th>
-                  <th className="pb-3 font-medium">date</th>
-                  <th className="pb-3 font-medium">periodId</th>
-                  <th className="pb-3 font-medium">medicId</th>
-                  <th className="pb-3 font-medium">medicName</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {assignmentRows.map((row) => (
-                  <tr key={row.dayId}>
-                    <td className="py-3 font-medium text-slate-900">{row.dayId}</td>
-                    <td className="py-3 text-slate-600">{row.date}</td>
-                    <td className="py-3 text-slate-600">{row.periodId}</td>
-                    <td className="py-3 text-slate-600">{row.medicId}</td>
-                    <td className="py-3 text-slate-600">{row.medicName}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <ExportButtons csvContent={csvContent} lastSolveResult={lastSolveResult} />
+    <Panel
+      title="Asignaciones"
+      actions={
+        <div className="min-w-0 w-full sm:w-72">
+          <Field label="Filtrar por periodo">
+            <SelectInput className="truncate" value={periodId} onChange={(event) => setPeriodId(event.target.value)}>
+              <option value="">Todos los periodos</option>
+              {periodIds.map((id) => <option key={id} value={id}>{id}</option>)}
+            </SelectInput>
+          </Field>
         </div>
-      ) : (
-        <div className="space-y-4">
-          <EmptyState title="Sin asignaciones" message="La respuesta fue infactible, por lo que no hay tabla ni exportacion CSV." />
-          <ExportJsonButton lastSolveResult={lastSolveResult} />
-        </div>
-      )}
+      }
+    >
+      <table className="w-full table-fixed text-left text-sm">
+        <thead className="text-slate-600">
+          <tr>
+            <th scope="col" className="w-28 pb-3 pr-2 font-medium">Fecha</th>
+            <th scope="col" className="pb-3 pr-2 font-medium">Periodo</th>
+            <th scope="col" className="pb-3 font-medium">Médico</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-200">
+          {visibleRows.map((row) => (
+            <tr key={row.dayId}>
+              <td className="py-3 pr-2 font-medium text-slate-900">{row.date || row.dayId}</td>
+              <td className="break-words py-3 pr-2 text-slate-600">{row.periodId}</td>
+              <td className="break-words py-3 text-slate-900">{row.medicName || row.medicId}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </Panel>
   );
 }
 
-function ExportButtons({ csvContent, lastSolveResult }: { csvContent: string | null; lastSolveResult: SolveResponseV1 }) {
+export function ResultExports({ result, csvContent }: { result: SolveResponseV1; csvContent: string | null }) {
+  const filename = result.instanceId ?? 'solve-result';
+
   return (
     <div className="flex flex-wrap gap-2">
-      <ExportJsonButton lastSolveResult={lastSolveResult} />
       <PrimaryButton
-        tone="neutral"
         type="button"
-        disabled={!csvContent}
-        onClick={() => {
-          if (csvContent) {
-            downloadTextFile(`${lastSolveResult.instanceId ?? 'solve-result'}.csv`, csvContent, 'text/csv');
-          }
-        }}
+        tone="neutral"
+        onClick={() => downloadTextFile(filename + '.json', JSON.stringify(result, null, 2), 'application/json')}
       >
-        Export CSV
+        Exportar JSON
       </PrimaryButton>
+      {csvContent ? (
+        <PrimaryButton
+          type="button"
+          tone="neutral"
+          onClick={() => downloadTextFile(filename + '.csv', csvContent, 'text/csv')}
+        >
+          Exportar CSV
+        </PrimaryButton>
+      ) : null}
     </div>
-  );
-}
-
-function ExportJsonButton({ lastSolveResult }: { lastSolveResult: SolveResponseV1 }) {
-  return (
-    <PrimaryButton
-      tone="neutral"
-      type="button"
-      onClick={() =>
-        downloadTextFile(
-          `${lastSolveResult.instanceId ?? 'solve-result'}.json`,
-          JSON.stringify(lastSolveResult, null, 2),
-          'application/json'
-        )
-      }
-    >
-      Export JSON
-    </PrimaryButton>
   );
 }

@@ -17,8 +17,7 @@ export function MedicFormPanel({
 }) {
   return (
     <Panel
-      title={editingMedic ? `Editar medico ${editingMedic.id}` : 'Nuevo medico'}
-      subtitle="La disponibilidad se edita desde cada card."
+      title={editingMedic ? `Editar médico ${editingMedic.id}` : 'Nuevo médico'}
       actions={
         editingMedic ? (
           <PrimaryButton tone="neutral" type="button" onClick={onCancel}>
@@ -28,14 +27,14 @@ export function MedicFormPanel({
       }
     >
       <form className="grid gap-4 md:grid-cols-[1fr_1.2fr_auto]" onSubmit={medicForm.handleSubmit(onSubmit)}>
-        <Field label="Medic ID" error={medicForm.formState.errors.id?.message}>
+        <Field label="ID del médico" error={medicForm.formState.errors.id?.message}>
           <TextInput placeholder="m1" disabled={Boolean(editingMedic)} {...medicForm.register('id')} />
         </Field>
         <Field label="Nombre" error={medicForm.formState.errors.name?.message}>
           <TextInput placeholder="Ana" {...medicForm.register('name')} />
         </Field>
         <div className="flex items-end">
-          <PrimaryButton type="submit">{editingMedic ? 'Guardar medico' : 'Crear medico'}</PrimaryButton>
+          <PrimaryButton type="submit">{editingMedic ? 'Guardar médico' : 'Crear médico'}</PrimaryButton>
         </div>
       </form>
     </Panel>

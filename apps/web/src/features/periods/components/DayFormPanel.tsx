@@ -20,8 +20,8 @@ export function DayFormPanel({
   return (
     <Panel
       className="flex h-full flex-col"
-      title={editingDay ? `Editar dia ${editingDay.id}` : 'Nuevo dia'}
-      subtitle="Cada dia debe terminar asociado a exactamente un periodo."
+      title={editingDay ? `Editar fecha ${editingDay.id}` : 'Nueva fecha'}
+      subtitle="Cada fecha se asigna a un solo periodo."
       actions={
         editingDay ? (
           <PrimaryButton tone="neutral" type="button" onClick={onCancel}>
@@ -31,7 +31,7 @@ export function DayFormPanel({
       }
     >
       <form className="flex flex-1 flex-col gap-4" onSubmit={dayForm.handleSubmit(onSubmit)}>
-        <Field label="Day ID" error={dayForm.formState.errors.id?.message}>
+        <Field label="ID de fecha" error={dayForm.formState.errors.id?.message}>
           <TextInput placeholder="d1" disabled={Boolean(editingDay)} {...dayForm.register('id')} />
         </Field>
 
@@ -51,7 +51,7 @@ export function DayFormPanel({
         </Field>
 
         <PrimaryButton className="mt-auto self-start" type="submit" disabled={instanceDraft.periods.length === 0}>
-          {editingDay ? 'Guardar dia' : 'Crear dia'}
+          {editingDay ? 'Guardar fecha' : 'Crear fecha'}
         </PrimaryButton>
       </form>
     </Panel>

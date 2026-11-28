@@ -1,47 +1,29 @@
 import type { SolveResponseV1 } from '@maxflow/contracts/v1';
 
-import { EmptyState, Panel } from '../../../shared/ui/index.js';
-import { SummaryStat } from './SummaryStat.js';
-
-export function OptimizationPanel({ lastSolveResult }: { lastSolveResult: SolveResponseV1 | null }) {
-  const optimization = lastSolveResult?.optimization;
+export function OptimizationPanel({ optimization }: { optimization: NonNullable<SolveResponseV1['optimization']> }) {
+  const { maxAssignedDays, loadByMedic } = optimization;
+  const scale = Math.max(1, maxAssignedDays);
 
   return (
-    <Panel title="Equidad" subtitle="Distribucion de carga cuando se resuelve con optimizacion.">
-      {optimization ? (
-        <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <SummaryStat label="score" value={optimization.score} />
-            <SummaryStat label="spread" value={optimization.spread} />
-            <SummaryStat label="maxAssignedDays" value={optimization.maxAssignedDays} />
-            <SummaryStat label="minAssignedDays" value={optimization.minAssignedDays} />
-            <SummaryStat label="totalCost" value={optimization.totalCost} />
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-left text-sm">
-              <thead className="text-slate-500">
-                <tr>
-                  <th className="pb-2 font-medium">medicId</th>
-                  <th className="pb-2 font-medium">nombre</th>
-                  <th className="pb-2 font-medium">dias</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {optimization.loadByMedic.map((load) => (
-                  <tr key={load.medicId}>
-                    <td className="py-2 font-medium text-slate-900">{load.medicId}</td>
-                    <td className="py-2 text-slate-600">{load.medicName}</td>
-                    <td className="py-2 text-slate-600">{load.assignedDays}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      ) : (
-        <EmptyState title="Sin optimizacion" message="Selecciona Equidad y resuelve para ver distribucion por medico." />
-      )}
-    </Panel>
+    <ul
+      aria-label="Reparto de guardias por médico"
+      className="mt-4 grid gap-x-6 gap-y-2 border-t border-emerald-200 pt-4 sm:grid-cols-2"
+    >
+      {loadByMedic.map((load) => (
+        <li
+          key={load.medicId}
+          className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] items-center gap-2 text-sm"
+        >
+          <span className="break-words text-slate-800">{load.medicName}</span>
+          <span aria-hidden="true" className="h-2 rounded-full bg-emerald-100">
+            <span
+              className="block h-full rounded-full bg-emerald-600"
+              style={{ width: `${(100 * load.assignedDays) / scale}%` }}
+            />
+          </span>
+          <span className="text-right font-semibold tabular-nums text-emerald-900">{load.assignedDays}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

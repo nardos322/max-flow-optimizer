@@ -41,13 +41,13 @@ export function PeriodFormPanel({
       }
     >
       <form className="flex flex-1 flex-col gap-4" onSubmit={periodForm.handleSubmit(onSubmit)}>
-        <Field label="Period ID" error={periodForm.formState.errors.id?.message}>
+        <Field label="ID del periodo" error={periodForm.formState.errors.id?.message}>
           <TextInput
             placeholder="p1"
             disabled={Boolean(editingPeriod)}
             {...periodForm.register('id', {
-              required: 'Period ID is required.',
-              validate: (value) => value.trim().length > 0 || 'Period ID is required.'
+              required: 'Ingresa el ID del periodo.',
+              validate: (value) => value.trim().length > 0 || 'Ingresa el ID del periodo.'
             })}
           />
         </Field>

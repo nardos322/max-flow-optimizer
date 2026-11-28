@@ -1,14 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { getPeriodIdForDay } from '../draft/index.js';
 import { useAppDispatch, useAppState } from '../../state/appState.js';
-import { PageSection } from '../../shared/ui/index.js';
+import { PageSection, PrimaryButton } from '../../shared/ui/index.js';
 import { DayFormPanel } from './components/DayFormPanel.js';
 import { DaysListPanel } from './components/DaysListPanel.js';
 import { PeriodFormPanel } from './components/PeriodFormPanel.js';
 import { PeriodsListPanel } from './components/PeriodsListPanel.js';
+import { compareGuardDates } from './periodCalendar.js';
 import { dayFormSchema, type DayFormValues, type PeriodFormValues } from './types.js';
 
 export function PeriodsPage() {
@@ -17,6 +18,8 @@ export function PeriodsPage() {
   const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
   const [editingDayId, setEditingDayId] = useState<string | null>(null);
   const [selectedDayIds, setSelectedDayIds] = useState<string[]>([]);
+  const periodFormRef = useRef<HTMLDivElement>(null);
+  const dayFormRef = useRef<HTMLDivElement>(null);
 
   const editingPeriod = useMemo(
     () => instanceDraft.periods.find((period) => period.id === editingPeriodId) ?? null,
@@ -32,6 +35,11 @@ export function PeriodsPage() {
       return assignedPeriodId === null || assignedPeriodId === editingPeriodId;
     });
   }, [editingPeriodId, instanceDraft.days, instanceDraft.periods]);
+
+  const unassignedDays = useMemo(() => {
+    const assignedIds = new Set(instanceDraft.periods.flatMap((period) => period.dayIds));
+    return instanceDraft.days.filter((day) => !assignedIds.has(day.id)).sort(compareGuardDates);
+  }, [instanceDraft.days, instanceDraft.periods]);
 
   const periodForm = useForm<PeriodFormValues>({
     defaultValues: {
@@ -78,64 +86,89 @@ export function PeriodsPage() {
     });
   }, [dayForm, editingDay, instanceDraft.periods]);
 
+  const openPeriodForm = (periodId: string | null) => {
+    setEditingPeriodId(periodId);
+    periodFormRef.current?.focus();
+  };
+
+  const openDayForm = (dayId: string | null) => {
+    setEditingDayId(dayId);
+    dayFormRef.current?.focus();
+  };
+
   return (
     <PageSection
       title="Periodos"
-      description="Define la estructura de periodos y asigna cada dia a un unico periodo."
+      description="Consulta las guardias por bloque y organiza las fechas que necesitas cubrir."
+      actions={
+        <>
+          <PrimaryButton type="button" onClick={() => openPeriodForm(null)}>Nuevo periodo</PrimaryButton>
+          <PrimaryButton type="button" tone="neutral" onClick={() => openDayForm(null)}>Nueva fecha</PrimaryButton>
+        </>
+      }
     >
-      <div className="grid gap-5 xl:grid-cols-2">
-        <PeriodFormPanel
-          assignableDays={assignableDays}
-          editingPeriod={editingPeriod}
-          instanceDraft={instanceDraft}
-          periodForm={periodForm}
-          selectedDayIds={selectedDayIds}
-          onCancel={() => {
-            setEditingPeriodId(null);
-            periodForm.reset({ id: '' });
-            setSelectedDayIds([]);
-          }}
-          onSelectedDayIdsChange={setSelectedDayIds}
-          onSubmit={(values) => {
-            dispatch({
-              type: 'upsertPeriod',
-              period: {
-                id: values.id,
-                dayIds: selectedDayIds
-              }
-            });
-            setEditingPeriodId(null);
-            periodForm.reset({ id: '' });
-            setSelectedDayIds([]);
-          }}
-        />
+      <PeriodsListPanel
+        dispatch={dispatch}
+        instanceDraft={instanceDraft}
+        onEditPeriod={openPeriodForm}
+        onEditDay={openDayForm}
+      />
+      {unassignedDays.length > 0 ? (
+        <DaysListPanel days={unassignedDays} dispatch={dispatch} onEditDay={openDayForm} />
+      ) : null}
 
-        <DayFormPanel
-          dayForm={dayForm}
-          editingDay={editingDay}
-          instanceDraft={instanceDraft}
-          onCancel={() => {
-            setEditingDayId(null);
-            dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
-          }}
-          onSubmit={(values) => {
-            dispatch({
-              type: 'upsertDay',
-              day: {
-                id: values.id,
-                date: values.date
-              },
-              periodId: values.periodId
-            });
-            setEditingDayId(null);
-            dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
-          }}
-        />
-      </div>
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+        <div ref={periodFormRef} role="region" aria-label="Formulario de periodo" tabIndex={-1} className="min-w-0">
+          <PeriodFormPanel
+            assignableDays={assignableDays}
+            editingPeriod={editingPeriod}
+            instanceDraft={instanceDraft}
+            periodForm={periodForm}
+            selectedDayIds={selectedDayIds}
+            onCancel={() => {
+              setEditingPeriodId(null);
+              periodForm.reset({ id: '' });
+              setSelectedDayIds([]);
+            }}
+            onSelectedDayIdsChange={setSelectedDayIds}
+            onSubmit={(values) => {
+              dispatch({
+                type: 'upsertPeriod',
+                period: {
+                  id: values.id,
+                  dayIds: selectedDayIds
+                }
+              });
+              setEditingPeriodId(null);
+              periodForm.reset({ id: '' });
+              setSelectedDayIds([]);
+            }}
+          />
+        </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        <PeriodsListPanel dispatch={dispatch} instanceDraft={instanceDraft} onEditPeriod={setEditingPeriodId} />
-        <DaysListPanel dispatch={dispatch} instanceDraft={instanceDraft} onEditDay={setEditingDayId} />
+        <div ref={dayFormRef} role="region" aria-label="Formulario de fecha" tabIndex={-1} className="min-w-0">
+          <DayFormPanel
+            dayForm={dayForm}
+            editingDay={editingDay}
+            instanceDraft={instanceDraft}
+            onCancel={() => {
+              setEditingDayId(null);
+              dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
+            }}
+            onSubmit={(values) => {
+              dispatch({
+                type: 'upsertDay',
+                day: {
+                  id: values.id,
+                  date: values.date
+                },
+                periodId: values.periodId
+              });
+              setEditingDayId(null);
+              dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
+            }}
+          />
+        </div>
       </div>
     </PageSection>
   );

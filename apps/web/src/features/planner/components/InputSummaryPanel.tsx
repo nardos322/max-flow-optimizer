@@ -1,27 +1,26 @@
 import type { ChangeEvent } from 'react';
 
-import { describeIssue } from '../../draft/index.js';
+import { describeIssue, type DraftIssue } from '../../draft/index.js';
 import { useAppDispatch } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
-import { Field, NumberInput, Panel, TextInput } from '../../../shared/ui/index.js';
+import { Field, NumberInput, TextInput } from '../../../shared/ui/index.js';
 import { SummaryStat } from './SummaryStat.js';
-import type { DraftIssue } from '../PlannerPage.js';
 
 export function InputSummaryPanel({
   instanceDraft,
-  draftIssue,
   draftIssues
 }: {
   instanceDraft: InstanceDraft;
-  draftIssue: DraftIssue;
   draftIssues: DraftIssue[];
 }) {
   const dispatch = useAppDispatch();
+  const draftIssue = draftIssues[0] ?? null;
 
   return (
-    <Panel title="Resumen de entrada" subtitle="El borrador se mantiene compartido entre las tres secciones.">
-      <div className="grid gap-4 md:grid-cols-2">
-        <Field label="Instance ID">
+    <details className="rounded-lg border border-slate-200 bg-white px-4 py-3">
+      <summary className="cursor-pointer text-sm font-semibold text-slate-900">Datos del borrador</summary>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <Field label="ID del borrador">
           <TextInput
             value={instanceDraft.instanceId}
             onChange={(event) =>
@@ -32,7 +31,7 @@ export function InputSummaryPanel({
             }
           />
         </Field>
-        <Field label="Max dias por medico">
+        <Field label="Máximo de guardias por médico">
           <NumberInput
             min={0}
             value={instanceDraft.maxDaysPerMedic}
@@ -49,11 +48,11 @@ export function InputSummaryPanel({
         </Field>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <SummaryStat label="Periodos" value={instanceDraft.periods.length} />
-        <SummaryStat label="Dias" value={instanceDraft.days.length} />
-        <SummaryStat label="Medicos" value={instanceDraft.medics.length} />
-        <SummaryStat label="Disponibilidad" value={instanceDraft.availability.length} />
+        <SummaryStat label="Fechas" value={instanceDraft.days.length} />
+        <SummaryStat label="Médicos" value={instanceDraft.medics.length} />
+        <SummaryStat label="Pares médico–fecha disponibles" value={instanceDraft.availability.length} />
       </div>
 
       <div
@@ -61,18 +60,17 @@ export function InputSummaryPanel({
           draftIssue ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
         }`}
       >
-        <p>{describeIssue(draftIssue)}</p>
+        <p>{draftIssue ? describeIssue(draftIssue) : 'Listo para resolver.'}</p>
         {draftIssues.length > 1 ? (
           <ul className="mt-3 list-disc space-y-1 pl-5 text-xs">
             {draftIssues.slice(1, 4).map((issue, index) => (
-              <li key={`${issue?.code ?? 'none'}-${issue?.path ?? 'root'}-${index}`}>
-                {issue?.message}
-                {issue?.path ? ` (${issue.path})` : ''}
+              <li key={`${issue.code}-${issue.path ?? 'root'}-${index}`}>
+                {describeIssue(issue)}
               </li>
             ))}
           </ul>
         ) : null}
       </div>
-    </Panel>
+    </details>
   );
 }

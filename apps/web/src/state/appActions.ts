@@ -10,6 +10,7 @@ import type { ApiErrorDetails, AppSection, InstanceDraft } from '../types.js';
 
 export type AppAction =
   | { type: 'setActiveSection'; section: AppSection }
+  | { type: 'reviewAvailability'; periodId: string }
   | { type: 'loadFixture'; variant?: 'feasible' | 'infeasible' }
   | { type: 'replaceDraft'; draft: InstanceDraft }
   | { type: 'setInstanceMeta'; patch: Pick<InstanceDraft, 'instanceId' | 'maxDaysPerMedic'> }

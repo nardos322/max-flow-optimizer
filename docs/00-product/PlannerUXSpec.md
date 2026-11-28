@@ -51,6 +51,27 @@ Hoy Médicos muestra todos los periodos de todas las personas a la vez, y el cas
 - Con el fixture anual, la lista muestra a los 14 médicos. Al abrir otro médico se cierra el anterior, y los cambios de disponibilidad se conservan al alternar entre ellos.
 - A 390 px de ancho, las cuatro secciones son accesibles y la página no tiene desplazamiento horizontal. Se puede seleccionar una sección, abrir un detalle y marcar una fecha usando el teclado.
 
+## Entrega 4. Consultar los periodos como calendario
+
+En el caso anual, los formularios ocupan el inicio de Periodos, los bloques se ordenan por ID y la tabla general repite las fechas de cada bloque. Mostrar primero una lista compacta, ordenada por la primera fecha de cada bloque.
+
+- Cada bloque muestra su nombre, la fecha o el rango de fechas y la cantidad de guardias. Por ejemplo, **Carnaval · 14–17 de febrero · 4 guardias**. Un bloque con fechas separadas se identifica como tal. Los bloques sin fechas quedan al final y se muestran como incompletos.
+- Al abrir un bloque con el teclado o el mouse, listar sus fechas de manera cronológica y mostrar cada fecha una vez. Mantener las acciones de editar y eliminar fechas y de editar el periodo. La eliminación de un periodo con fechas sigue deshabilitada.
+- Mantener accesibles los formularios existentes para crear periodos y fechas. Las fechas sin periodo se muestran en una sección propia para que puedan reasignarse. La vista no cambia los IDs ni el contrato, y la carga masiva por rango queda fuera de esta entrega.
+
+### Criterios de aceptación
+
+- En el fixture anual se ven 15 bloques y 47 fechas. Año Nuevo precede a Carnaval y Navidad queda al final. Carnaval se abre con el teclado y muestra exactamente sus cuatro fechas, ordenadas del 14 al 17 de febrero.
+- Con [el fixture de fechas no consecutivas](../../packages/test-data/input/valid-non-contiguous-period.json), el resumen distingue las fechas separadas. Una fecha que se quita de un bloque aparece en **Fechas sin periodo** y se puede volver a asignar.
+- A 390 px no hay desplazamiento horizontal de la página. Editar una fecha desde su bloque abre el formulario con la fecha y el periodo actuales. Al guardar, se actualiza el bloque sin perder la disponibilidad asociada a la fecha.
+
 ## Verificación por entrega
 
 Probar en escritorio y a 390 px con el fixture anual y los casos infactibles mencionados. Ejecutar las pruebas existentes del frontend y guardar evidencia de los criterios cubiertos. Antes de cerrar el conjunto, repetir el recorrido con Docker Compose y comprobar que el historial permite abrir y restaurar una corrida y que las exportaciones siguen incluyendo los datos completos.
+
+### Resultado de la verificación
+
+- En Chromium con Docker Compose, el caso anual cubrió 47 de 47 guardias en ambos modos. Equidad mostró entre 3 y 4 guardias por médico. Al filtrar Carnaval se vieron cuatro asignaciones y el CSV conservó las 47.
+- El diagnóstico distinguió los dos casos infactibles. En el caso sin disponibilidad, el acceso abrió el periodo correcto, se marcó la fecha con el teclado y la cobertura pasó de 2 de 3 a 3 de 3. Historial conservó ambos intentos y permitió restaurar la corrida anual y exportar sus 47 asignaciones.
+- A 390 px se accedió a las cuatro secciones sin desbordamiento horizontal de la página. El plantel mostró los 14 médicos, con un solo detalle abierto a la vez. Las 20 pruebas del frontend, el chequeo de tipos, el lint y la compilación pasaron.
+- La vista de Periodos se verificó en Chromium en escritorio y a 390 px. Se mostraron los 15 bloques en orden cronológico, Carnaval se abrió por teclado y los bloques vacíos quedaron al final. El caso de fechas no consecutivas permitió quitar una fecha del bloque, reasignarla y editarla conservando la disponibilidad del médico.

@@ -7,47 +7,46 @@ export function AvailabilityByPeriod({
   dispatch,
   instanceDraft,
   medicId,
-  selectedDays
+  selectedDays,
+  reviewPeriodId
 }: {
   dispatch: Dispatch<AppAction>;
   instanceDraft: InstanceDraft;
   medicId: string;
   selectedDays: Set<string>;
+  reviewPeriodId: string | null;
 }) {
+  const days = new Map(instanceDraft.days.map(({ id, date }) => [id, date]));
+  const periods = reviewPeriodId
+    ? instanceDraft.periods.filter((period) => period.id === reviewPeriodId)
+    : instanceDraft.periods;
+
   return (
-    <div className="grid gap-4 xl:grid-cols-2">
-      {instanceDraft.periods.map((period) => (
-        <div key={period.id} className="rounded-lg border border-slate-200 p-4">
-          <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-semibold text-slate-900">{period.id}</p>
-            <p className="text-xs text-slate-500">{period.dayIds.length} dias</p>
-          </div>
+    <div className="grid gap-3 lg:grid-cols-2">
+      {periods.map((period) => (
+        <section key={period.id} aria-label={period.id} className="min-w-0 rounded-lg border border-slate-200 p-3">
+          <h4 className="break-words text-sm font-semibold text-slate-900">{period.id}</h4>
           {period.dayIds.length === 0 ? (
-            <p className="text-sm text-slate-500">Periodo incompleto: sin dias asignados.</p>
+            <p className="mt-2 text-sm text-slate-600">Periodo sin fechas asignadas.</p>
           ) : (
-            <div className="space-y-2">
-              {period.dayIds.map((dayId) => {
-                const day = instanceDraft.days.find((entry) => entry.id === dayId);
-                return (
-                  <label
-                    key={dayId}
-                    className="flex min-h-12 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
-                  >
-                    <span>
-                      <span className="block font-medium text-slate-900">{dayId}</span>
-                      <span className="block text-slate-500">{day?.date ?? 'Sin fecha'}</span>
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={selectedDays.has(dayId)}
-                      onChange={() => dispatch({ type: 'toggleAvailability', medicId, dayId })}
-                    />
-                  </label>
-                );
-              })}
+            <div className="mt-2 space-y-1">
+              {[...period.dayIds].sort((left, right) => (days.get(left) ?? left).localeCompare(days.get(right) ?? right)).map((dayId) => (
+                <label
+                  key={dayId}
+                  className="flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-slate-50"
+                >
+                  <span className="min-w-0 break-words font-medium text-slate-900">{days.get(dayId) ?? dayId}</span>
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 shrink-0 accent-cyan-700"
+                    checked={selectedDays.has(dayId)}
+                    onChange={() => dispatch({ type: 'toggleAvailability', medicId, dayId })}
+                  />
+                </label>
+              ))}
             </div>
           )}
-        </div>
+        </section>
       ))}
     </div>
   );

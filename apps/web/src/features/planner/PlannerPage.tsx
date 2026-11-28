@@ -1,9 +1,9 @@
-import { getDraftIssue, getDraftIssues } from '../draft/index.js';
+import { getDraftIssues } from '../draft/index.js';
 import { buildAssignmentRows } from './assignmentRows.js';
 import { buildCsvContent } from './exportResult.js';
 import { useAppDispatch, useAppState } from '../../state/appState.js';
 import { Badge, PageSection } from '../../shared/ui/index.js';
-import { AssignmentResultPanel } from './components/AssignmentResultPanel.js';
+import { AssignmentResultPanel, ResultExports } from './components/AssignmentResultPanel.js';
 import { DiagnosticsPanel } from './components/DiagnosticsPanel.js';
 import { InputSummaryPanel } from './components/InputSummaryPanel.js';
 import { MetricsPanel } from './components/MetricsPanel.js';
@@ -11,59 +11,75 @@ import { OptimizationPanel } from './components/OptimizationPanel.js';
 import { SolveActionsPanel } from './components/SolveActionsPanel.js';
 import { useSolveDraft } from './hooks/useSolveDraft.js';
 
-export type DraftIssue = ReturnType<typeof getDraftIssue>;
-
 export function PlannerPage() {
   const state = useAppState();
   const dispatch = useAppDispatch();
   const { runSolve } = useSolveDraft();
-  const draftIssue = getDraftIssue(state.instanceDraft);
   const draftIssues = getDraftIssues(state.instanceDraft);
-  const assignmentRows = buildAssignmentRows(state.instanceDraft, state.lastSolveResult);
-  const csvContent = buildCsvContent(state.instanceDraft, state.lastSolveResult);
+  const result = state.isSolving || state.lastSolveError ? null : state.lastSolveResult;
+  const optimization = result?.optimization;
+  const loadRange = optimization && (
+    optimization.minAssignedDays === optimization.maxAssignedDays
+      ? String(optimization.maxAssignedDays)
+      : `${optimization.minAssignedDays}–${optimization.maxAssignedDays}`
+  );
+  const status = state.lastSolveError
+    ? { tone: 'error', label: 'Error' } as const
+    : state.isSolving
+      ? { tone: 'draft', label: 'Resolviendo' } as const
+      : result?.feasible
+        ? { tone: 'feasible', label: 'Factible' } as const
+        : result
+          ? { tone: 'infeasible', label: 'Infactible' } as const
+          : { tone: 'draft', label: 'Borrador' } as const;
 
   return (
     <PageSection
       title="Planificador"
-      description="Revisa el borrador actual, ejecuta la resolucion y exporta el resultado."
-      actions={
-        <Badge tone={state.lastSolveError ? 'error' : state.lastSolveResult?.feasible ? 'feasible' : state.lastSolveResult ? 'infeasible' : 'draft'}>
-          {state.lastSolveError
-            ? 'Error'
-            : state.lastSolveResult?.feasible
-              ? 'Factible'
-              : state.lastSolveResult
-                ? 'Infactible'
-                : 'Draft'}
-        </Badge>
-      }
+      description="Resuelve el calendario y revisa la cobertura de guardias."
+      actions={<span role="status"><Badge tone={status.tone}>{status.label}</Badge></span>}
     >
-      <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <InputSummaryPanel instanceDraft={state.instanceDraft} draftIssue={draftIssue} draftIssues={draftIssues} />
-        <SolveActionsPanel
-          draftIssue={draftIssue}
-          isSolving={state.isSolving}
-          lastSolveError={state.lastSolveError}
-          lastSolveResult={state.lastSolveResult}
-          optimizationObjective={state.optimizationObjective}
-          onOptimizationObjectiveChange={(objective) => dispatch({ type: 'setOptimizationObjective', objective })}
-          onRunSolve={runSolve}
-        />
-      </div>
+      <InputSummaryPanel instanceDraft={state.instanceDraft} draftIssues={draftIssues} />
+      <SolveActionsPanel
+        draftIssue={draftIssues[0] ?? null}
+        isSolving={state.isSolving}
+        lastSolveError={state.lastSolveError}
+        optimizationObjective={state.optimizationObjective}
+        onOptimizationObjectiveChange={(objective) => dispatch({ type: 'setOptimizationObjective', objective })}
+        onRunSolve={runSolve}
+      />
 
-      <div className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
-        <AssignmentResultPanel
-          assignmentRows={assignmentRows}
-          csvContent={csvContent}
-          lastSolveResult={state.lastSolveResult}
-        />
-
-        <div className="space-y-5">
-          <MetricsPanel lastSolveResult={state.lastSolveResult} />
-          <OptimizationPanel lastSolveResult={state.lastSolveResult} />
-          <DiagnosticsPanel lastSolveResult={state.lastSolveResult} />
-        </div>
-      </div>
+      {result ? (
+        <>
+          <section
+            className={`rounded-lg border p-4 sm:p-5 ${result.feasible ? 'border-emerald-200 bg-emerald-50' : 'border-amber-200 bg-amber-50'}`}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className={`text-xl font-semibold ${result.feasible ? 'text-emerald-900' : 'text-amber-900'}`}>
+                  {result.maxFlow} de {result.requiredFlow} guardias cubiertas
+                </h3>
+                {optimization ? (
+                  <h4 className="mt-1 font-medium text-emerald-900">
+                    {loadRange} {loadRange === '1' ? 'guardia' : 'guardias'} por médico
+                  </h4>
+                ) : null}
+              </div>
+              <ResultExports result={result} csvContent={buildCsvContent(state.instanceDraft, result)} />
+            </div>
+            {optimization ? <OptimizationPanel optimization={optimization} /> : null}
+            {!result.feasible ? (
+              <DiagnosticsPanel
+                diagnostics={result.diagnostics}
+                draft={state.instanceDraft}
+                onReviewPeriod={(periodId) => dispatch({ type: 'reviewAvailability', periodId })}
+              />
+            ) : null}
+          </section>
+          <MetricsPanel result={result} />
+          {result.feasible ? <AssignmentResultPanel assignmentRows={buildAssignmentRows(state.instanceDraft, result)} /> : null}
+        </>
+      ) : null}
     </PageSection>
   );
 }

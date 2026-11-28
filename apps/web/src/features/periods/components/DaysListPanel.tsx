@@ -1,56 +1,51 @@
 import type { Dispatch } from 'react';
 
-import { getPeriodIdForDay } from '../../draft/index.js';
 import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
-import { EmptyState, Panel, PrimaryButton } from '../../../shared/ui/index.js';
+import { Panel, PrimaryButton } from '../../../shared/ui/index.js';
+import { formatGuardDate } from '../periodCalendar.js';
 
-export function DaysListPanel({
-  dispatch,
-  instanceDraft,
-  onEditDay
-}: {
+type DayListProps = {
+  days: InstanceDraft['days'];
   dispatch: Dispatch<AppAction>;
-  instanceDraft: InstanceDraft;
   onEditDay: (dayId: string) => void;
-}) {
+};
+
+export function DaysListPanel(props: DayListProps) {
   return (
-    <Panel title="Dias cargados" subtitle="Cada fila muestra la fecha y el periodo al que pertenece.">
-      {instanceDraft.days.length === 0 ? (
-        <EmptyState title="Sin dias" message="Agrega dias para habilitar disponibilidad y planificacion." />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="min-w-full text-left text-sm">
-            <thead className="text-slate-500">
-              <tr>
-                <th className="pb-3 font-medium">Day ID</th>
-                <th className="pb-3 font-medium">Fecha</th>
-                <th className="pb-3 font-medium">Periodo</th>
-                <th className="pb-3 font-medium text-right">Acciones</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200">
-              {instanceDraft.days.map((day) => (
-                <tr key={day.id}>
-                  <td className="py-3 font-medium text-slate-900">{day.id}</td>
-                  <td className="py-3 text-slate-600">{day.date}</td>
-                  <td className="py-3 text-slate-600">{getPeriodIdForDay(instanceDraft.periods, day.id) ?? 'Sin periodo'}</td>
-                  <td className="py-3">
-                    <div className="flex justify-end gap-2">
-                      <PrimaryButton tone="neutral" type="button" onClick={() => onEditDay(day.id)}>
-                        Editar
-                      </PrimaryButton>
-                      <PrimaryButton tone="danger" type="button" onClick={() => dispatch({ type: 'deleteDay', dayId: day.id })}>
-                        Eliminar
-                      </PrimaryButton>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+    <Panel title="Fechas sin periodo" subtitle="Edita una fecha para asignarla a un bloque.">
+      <DayRows {...props} />
     </Panel>
+  );
+}
+
+export function DayRows({ days, dispatch, onEditDay }: DayListProps) {
+  return (
+    <ul className="divide-y divide-slate-200">
+      {days.map(({ id, date }) => {
+        const label = formatGuardDate(date);
+        return (
+          <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+            <div className="min-w-0 break-words text-sm">
+              <time dateTime={date} className="font-medium text-slate-900">{label}</time>
+              {id !== date ? <span className="ml-2 text-xs text-slate-600">ID: {id}</span> : null}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <PrimaryButton type="button" tone="neutral" aria-label={'Editar fecha ' + label} onClick={() => onEditDay(id)}>
+                Editar
+              </PrimaryButton>
+              <PrimaryButton
+                type="button"
+                tone="danger"
+                aria-label={'Eliminar fecha ' + label}
+                onClick={() => dispatch({ type: 'deleteDay', dayId: id })}
+              >
+                Eliminar
+              </PrimaryButton>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 }

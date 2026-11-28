@@ -33,29 +33,24 @@ Las fechas se basan en el [calendario nacional 2026](https://www.argentina.gob.a
 
 ### Paso 2 - Carga del calendario anual (90s)
 - Pulsar `Importar JSON` y cargar `argentina-holiday-guards-2026.json`.
-- En `Periodos`, mostrar Carnaval (14 al 17 de febrero) o Independencia con puente (9 al 12 de julio).
-- En `Medicos`, mostrar la disponibilidad de una persona en un bloque.
-- En `Planificador`, mostrar el resumen de 47 fechas, 15 periodos, 14 medicos y 188 pares medico-fecha disponibles.
+- En `Periodos`, mostrar la lista cronológica y abrir Carnaval (14 al 17 de febrero) o Independencia con puente (9 al 12 de julio).
+- En `Médicos`, abrir una persona del plantel para mostrar su disponibilidad en un bloque.
+- En `Planificador`, abrir `Datos del borrador` para mostrar 47 fechas, 15 periodos, 14 medicos y 188 pares medico-fecha disponibles. Cerrar el panel antes de resolver.
 
 ### Paso 3 - Resolver caso factible base (60s)
 - Resolver en modo `Factibilidad` desde `Planificador`.
 - Mostrar:
-  - `feasible=true` y cobertura `47/47`,
-  - `runId` y `createdAt`,
-  - tabla `dayId -> medicId`,
-  - metricas (`maxFlow`, `runtimeMs`, `nodes`, `edges`).
+  - el resumen **47 de 47 guardias cubiertas**,
+  - la tabla con fecha, periodo y médico,
+  - el identificador de la corrida y las métricas del motor en `Detalles técnicos`.
 - Validar visualmente 1 restriccion (ej: nadie supera `C`).
 - Mostrar export JSON/CSV con columnas base.
 
 ### Paso 4 - Equidad P2 (90s)
 - Con el mismo calendario, cambiar el modo a `Equidad` y resolver de nuevo.
 - Comparar el reparto de referencia. Factibilidad asigna entre 0 y 6 guardias por medico. Equidad asigna entre 3 y 4, con la misma cobertura de `47/47`.
-- Mostrar:
-  - `optimization.objective=fairness`,
-  - `score`,
-  - `spread`,
-  - `maxAssignedDays` y `minAssignedDays`,
-  - tabla `loadByMedic`.
+- Mostrar las barras con el reparto por médico y consultar `spread=1` en `Detalles técnicos`.
+- Filtrar la tabla por Carnaval y comprobar que se ven cuatro filas. La exportación CSV incluye las 47 asignaciones.
 - Explicar la diferencia:
   - factibilidad solo busca una asignacion valida,
   - equidad busca una asignacion valida con carga mas pareja,
@@ -74,17 +69,11 @@ Las fechas se basan en el [calendario nacional 2026](https://www.argentina.gob.a
 
 ### Paso 6 - Caso infactible (90s)
 - Cargar `tiny-infeasible-availability.json` usando `Caso infactible` o importando JSON.
-- Recorrer rapido `Periodos` y `Medicos` para mostrar que la entrada cambio.
+- Recorrer rapido `Periodos` y `Médicos` para mostrar que la entrada cambio.
 - Ejecutar solucion desde `Planificador`.
-- Mostrar:
-  - `feasible=false`,
-  - `runId` y `createdAt`,
-  - `maxFlow < requiredFlow`,
-  - `diagnostics.uncoveredDays`,
-  - `diagnostics.capacity`,
-  - `diagnostics.daysWithoutAvailability`,
-  - resumen por periodo si aparece.
-- Explicar que en `feasible=false` no se emiten metricas de optimizacion porque no existe asignacion completa que optimizar.
+- Mostrar la cobertura parcial, la fecha que falta cubrir y el mensaje **Sin médicos disponibles**.
+- Abrir `Detalles técnicos` para mostrar el diagnóstico completo y el ID de corrida.
+- Pulsar `Revisar disponibilidad` y abrir un médico. El periodo afectado queda seleccionado. Marcar la fecha, volver a `Planificador` y resolver de nuevo. En `Historial`, mostrar que se conservaron ambos intentos.
 
 ### Paso 7 - Cierre tecnico (60s)
 - Mostrar estructura monorepo y separacion de responsabilidades:

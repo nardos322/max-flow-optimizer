@@ -1,0 +1,34 @@
+import type { InstanceDraft } from '../../types.js';
+
+type GuardDate = InstanceDraft['days'][number];
+
+const dayFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const fullDateFormatter = new Intl.DateTimeFormat('es-AR', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC'
+});
+
+export function compareGuardDates(left: GuardDate, right: GuardDate): number {
+  return left.date.localeCompare(right.date) || left.id.localeCompare(right.id);
+}
+
+export function formatGuardDate(date: string): string {
+  return dayFormatter.format(new Date(date + 'T00:00:00Z'));
+}
+
+export function summarizeGuardDates(dates: GuardDate[]): string {
+  const first = dates[0]?.date;
+  if (!first) return 'Sin fechas asignadas';
+  if (dates.length === 1) return formatGuardDate(first);
+
+  const firstTime = Date.parse(first);
+  const consecutive = dates.every(({ date }, index) => Date.parse(date) === firstTime + index * 86_400_000);
+  if (!consecutive) return 'Desde el ' + formatGuardDate(first) + ' · Fechas no consecutivas';
+
+  const last = dates[dates.length - 1].date;
+  if (first.slice(0, 7) === last.slice(0, 7)) return Number(first.slice(-2)) + '–' + formatGuardDate(last);
+  const formatter = first.slice(0, 4) === last.slice(0, 4) ? dayFormatter : fullDateFormatter;
+  return formatter.format(Date.parse(first)) + ' – ' + formatter.format(Date.parse(last));
+}
