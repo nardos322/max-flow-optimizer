@@ -47,7 +47,7 @@ El header debe incluir:
 - Accion `Cargar fixture`.
 - Indicador simple del `instanceId` actual.
 
-No se requiere boton global de guardar porque no hay persistencia remota.
+La edición actualiza el borrador local. Al resolver, la API guarda la corrida en SQLite si la persistencia está habilitada. Historial permite recuperar su entrada como borrador.
 
 ### 4.3 Layout por vista
 - `Periodos`: composicion en dos bloques apilados.

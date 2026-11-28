@@ -29,7 +29,7 @@ Shape de entrada (`stdin`) v1:
 
 Reglas:
 - `requestId` es obligatorio para correlacion de logs.
-- `input` corresponde al request HTTP publico ya validado por API.
+- La API valida la solicitud y excluye `metadata` al construir `input` para el motor. Conserva `optimization` cuando se solicita equidad. Si guarda la corrida, persiste la entrada original con sus metadatos.
 - El objetivo opcional `fairness` sigue el [contrato P2a](../30-api/API.md#52-optimization---contrato-p2a).
 - En v1, el engine puede revalidar consistencia por defensa, pero la validacion primaria ocurre antes en API/domain.
 - En v1, el engine parsea `requestId` y lo conserva como parte del contrato interno, pero no emite logs propios persistentes; la correlacion operativa efectiva ocurre en la API, que ya conoce el `requestId` y el `engineExitCode`.

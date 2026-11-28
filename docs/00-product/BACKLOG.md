@@ -1,4 +1,8 @@
-# Backlog Priorizado
+# Backlog del proyecto
+
+## Próximo bloque
+
+**P2b pendiente de especificación.** El alcance previsto es usar las preferencias de turno para desempatar asignaciones con el mismo costo de equidad. Es el último bloque previsto para cerrar P2. El próximo paso es documentar el comportamiento esperado, el impacto en los contratos y los criterios de aceptación antes de implementar.
 
 ## Politica de uso
 - Todo item nuevo entra aqui primero.
@@ -6,7 +10,7 @@
 - Nada entra en implementacion v1 si no es bloqueo directo del DoD.
 - Prioridad: `P0` (MVP), `P1` (v1.1), `P2` (v2+).
 
-## P0 - MVP (obligatorio)
+## P0 - MVP entregado
 1. Definir workspace monorepo y scripts base (`dev`, `test`, `build`).
 2. Implementar contrato `POST /v1/solve` y `GET /health`.
 3. Implementar parser/validador de instancia.
@@ -18,9 +22,8 @@
 9. Tests unitarios motor + integracion API.
 10. README de demo end-to-end.
 
-## P1 - v1.1 (mejoras sin romper MVP)
-Spec de alcance: `docs/00-product/P1Spec.md`.
-Ruta de implementacion: `docs/00-product/P1ImplementationRoute.md`.
+## P1 - v1.1 integrada
+[Especificación de P1](P1Spec.md)
 
 1. Persistir corridas en SQLite.
 2. Endpoint `GET /v1/runs` para historial.
@@ -29,21 +32,18 @@ Ruta de implementacion: `docs/00-product/P1ImplementationRoute.md`.
 5. Docker compose para demo one-command.
 6. Exportacion CSV enriquecida.
 
-## P2 - v2+ (expansion)
-Spec de alcance inicial: `docs/00-product/P2Spec.md`.
-Ruta de implementacion: `docs/00-product/P2ImplementationRoute.md`.
+## P2a y mejoras entregadas
 
-1. P2a: Optimizacion por equidad con min-cost max-flow. Implementada y verificada con [Docker Compose](ReleaseChecklist.md#6-smoke-docker-compose).
-2. Preferencias y penalizaciones configurables.
-3. Batch solving y pipelines de analitica/big data.
-4. Dashboard historico y tendencias.
-5. Autenticacion (JWT o session-based).
-6. Soporte multi-hospital (tenantId).
-7. RBAC basico (admin/viewer).
+- **P2a entregada.** Optimización por equidad con min-cost max-flow. [Especificación](P2Spec.md) · [Verificación con Docker Compose](ReleaseChecklist.md#6-smoke-docker-compose)
+- **Planificador.** Cobertura y equidad, filtro por período, diagnóstico con acceso a disponibilidad, calendario de feriados y navegación móvil. Las respuestas tardías de una resolución se descartan al cambiar el borrador o el modo. [Especificación y verificaciones de UX](PlannerUXSpec.md)
+- **Demo anual.** El ejemplo de feriados argentinos permite comparar ambos modos sobre 47 guardias en 15 períodos. [Guion de la demo](DemoScript.md#guardias-de-feriados-de-un-ano)
 
-## Mejoras de interfaz
+## Ideas para después de P2
 
-- [Mejoras de UX del Planificador](PlannerUXSpec.md): priorizar cobertura y equidad, orientar la corrección de casos infactibles y simplificar la carga de disponibilidad y la navegación móvil.
+- Pesos y penalizaciones configurables.
+- Resolución por lotes desde la aplicación y ampliaciones del [pipeline de analítica offline existente](../60-analytics/README.md).
+- Dashboard histórico y tendencias.
+- Autenticación, roles y soporte para varios hospitales.
 
 ## Criterio de entrada a sprint
 Cada item debe incluir:

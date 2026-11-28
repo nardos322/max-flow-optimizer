@@ -6,12 +6,12 @@ El pipeline offline ya permite generar instancias sinteticas, resolverlas en bat
 
 ## Documentos
 
-- `AnalyticsSpec.md`: objetivo, alcance, arquitectura, datasets, metricas y ruta de implementacion.
-- `AnalyticsPipelineContract.md`: contrato operativo del pipeline, comandos, variables, outputs, metricas y criterios de optimizacion.
-- `AnalyticsImplementationRoute.md`: tareas ejecutables para implementar la primera entrega analytics.
-- `BigDataPipelinePlan.md`: plan posterior para escalar analytics a cientos de miles o millones de instancias.
-- `PipelineOptimizationPlan.md`: plan incremental para bajar tiempos de corridas masivas y medir configuraciones por maquina.
-- `EngineBreakdownFindings.md`: hallazgos de timings internos del engine y proximo foco de optimizacion.
+- [AnalyticsSpec.md](AnalyticsSpec.md): objetivo, alcance, arquitectura, datasets, metricas y ruta de implementacion.
+- [AnalyticsPipelineContract.md](AnalyticsPipelineContract.md): contrato operativo del pipeline, comandos, variables, outputs, metricas y criterios de optimizacion.
+- [AnalyticsImplementationRoute.md](AnalyticsImplementationRoute.md): tareas ejecutables para implementar la primera entrega analytics.
+- [BigDataPipelinePlan.md](BigDataPipelinePlan.md): plan posterior para escalar analytics a cientos de miles o millones de instancias.
+- [PipelineOptimizationPlan.md](PipelineOptimizationPlan.md): plan incremental para bajar tiempos de corridas masivas y medir configuraciones por maquina.
+- [EngineBreakdownFindings.md](EngineBreakdownFindings.md): hallazgos de timings internos del engine y proximo foco de optimizacion.
 
 ## Principio De Diseno
 

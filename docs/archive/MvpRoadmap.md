@@ -1,5 +1,7 @@
 # Roadmap MVP (2 semanas)
 
+Este cronograma conserva el plan original del MVP entregado. Consultá el [backlog](../00-product/BACKLOG.md) para retomar el desarrollo.
+
 ## Semana 1 - Diseno y especificacion
 ### Dia 1
 - Cerrar PRD, modelo matematico y contratos JSON.

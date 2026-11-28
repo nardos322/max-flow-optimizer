@@ -15,6 +15,29 @@ Planificador de guardias médicas para feriados. A partir de las fechas, la disp
 
 **Demo anual de feriados argentinos.** Con las mismas disponibilidades, ambos modos cubren las 47 guardias. En Factibilidad, cada médico recibe entre 0 y 6 guardias. En Equidad, entre 3 y 4. Podés reproducir la comparación con el [fixture anual](packages/test-data/input/argentina-holiday-guards-2026.json) y el [guion de la demo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano).
 
+## Problema que resuelve
+
+En muchos equipos operativos hay que cubrir una lista de turnos, dias criticos o tareas obligatorias con personas disponibles, respetando restricciones simples pero estrictas. En este MVP, el caso concreto es la asignacion de feriados a medicos:
+
+- cada dia debe tener exactamente un medico asignado,
+- un medico solo puede ser asignado si esta disponible ese dia,
+- ningun medico puede superar el limite global `C` (`maxDaysPerMedic`),
+- ningun medico puede tomar mas de un dia dentro del mismo periodo de feriados.
+
+**Factibilidad** busca una asignacion que cubra todos los dias respetando las restricciones. **Equidad** usa las mismas restricciones y busca una distribucion mas pareja de la carga entre medicos.
+
+## Propuesta de valor
+
+El sistema convierte un problema operativo facil de explicar, pero propenso a errores manuales, en una validacion reproducible:
+
+- **Factibilidad automatica:** determina si todos los dias pueden cubrirse bajo las reglas definidas.
+- **Optimizacion por equidad:** cuando se solicita, usa min-cost max-flow para reducir concentracion de carga sin relajar restricciones duras.
+- **Asignacion trazable:** cuando existe solucion, devuelve `dayId -> medicId` y metricas del solver.
+- **Historial local:** persiste corridas en SQLite y permite restaurar una corrida anterior como borrador.
+- **Errores claros:** separa errores de contrato, errores de dominio y casos infactibles con diagnosticos enriquecidos.
+- **Demo end-to-end:** incluye UI, API, motor, fixtures, smoke tests, benchmark y documentacion.
+- **Base extensible:** el motor de flujo esta separado de la UI y la API, lo que permite reutilizarlo en problemas parecidos.
+
 ## Probar la demo con Docker
 
 Desde la raíz del repositorio, ejecutá:
@@ -35,11 +58,17 @@ Abrí el [planificador](http://127.0.0.1:4173). Podés consultar el [estado de l
 
 El [guion completo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano) explica el caso anual. Para comparar los dos modos con cuatro fechas, usar [fairness-balanced-choice.json](packages/test-data/input/fairness-balanced-choice.json).
 
-## Cómo se asignan las guardias
+## Motor reutilizable
 
-Cada día requiere un médico disponible. Cada médico puede cubrir como máximo una fecha por período de feriados y hasta `maxDaysPerMedic` guardias en toda la planificación.
+El nucleo tecnico esta en `services/engine-cpp`: un motor C++ que construye redes de flujo y resuelve max-flow con Dinic o min-cost max-flow para equidad. Para este producto se usa para feriados medicos, pero el patron aplica a otros problemas de asignacion con restricciones de capacidad:
 
-**Factibilidad** representa las disponibilidades y los límites como una red de flujo. El motor C++ aplica el algoritmo de Dinic para encontrar cuántas guardias puede cubrir. **Equidad** usa flujo máximo de costo mínimo para penalizar la acumulación de guardias en un mismo médico y repartir la carga respetando las mismas restricciones. [Modelo matemático](docs/10-model/Model.md)
+- cobertura de turnos por personal disponible,
+- asignacion de guardias o tareas por equipo,
+- distribucion de cupos limitados entre candidatos,
+- matching entre recursos y demandas cuando cada demanda debe cubrirse una vez,
+- validacion de factibilidad antes de aplicar criterios de optimizacion mas avanzados.
+
+La API se comunica con el motor mediante JSON por `stdin/stdout`, asi que el solver no depende de Express, React ni del contrato visual de la app. Esa separacion permite evolucionar el frontend o exponer otro servicio sin reescribir el algoritmo. [Modelo matemático](docs/10-model/Model.md)
 
 ## Arquitectura
 

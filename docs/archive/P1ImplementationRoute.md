@@ -1,5 +1,7 @@
 # P1 Implementation Route - v1.1
 
+P1 está integrada. Esta ruta conserva el orden de implementación del historial y las demás mejoras de la fase. [Checklist de cierre](../00-product/ReleaseChecklist.md)
+
 ## 1. Objetivo
 Definir el orden de implementacion de P1 para avanzar sin abrir todos los frentes a la vez.
 

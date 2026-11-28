@@ -1,5 +1,7 @@
 # PRD - MVP Asignacion de Feriados por Flujo Maximo
 
+Este documento conserva el alcance original del MVP. El producto actual incorpora [historial y persistencia en P1](P1Spec.md) y [equidad en P2a](P2Spec.md). El [backlog](BACKLOG.md) identifica el próximo bloque.
+
 ## 1. Resumen
 Construir un MVP para asignar dias de feriado a medicos usando un modelo de flujo maximo que garantice factibilidad bajo restricciones de disponibilidad y carga maxima.
 

@@ -35,7 +35,8 @@ Bloquear merges que rompan comportamiento, contratos o build del MVP.
 - Reporte de pruebas fallidas con caso concreto.
 - Cobertura opcional para v1 (recomendada para v1.1).
 
-## 6. Expansiones para v1.1
+La caché de pnpm está habilitada en el [workflow de CI](../../.github/workflows/ci.yml).
+
+## 6. Posibles ampliaciones
 - Matriz de builds por sistema operativo.
-- Cache de dependencias.
 - Publicacion automatica de artefactos de demo.

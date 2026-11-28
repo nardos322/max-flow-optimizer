@@ -11,9 +11,9 @@ Fijar nombres de paquetes y scripts para desarrollo consistente en todo el monor
 
 ## 3. Scripts raiz (package.json)
 - `dev`: levanta web + api en paralelo.
-- `test`: ejecuta tests de engine + api + web (si aplica).
+- `test`: ejecuta las pruebas de los paquetes del workspace y la suite C++ con CTest.
 - `build`: build completo del monorepo.
-- `lint`: lint/format checks.
+- `lint`: ejecuta los scripts de lint del workspace.
 - `typecheck`: chequeo de tipos TS.
 
 ### Helpers operativos no canonicos
@@ -22,7 +22,7 @@ Fijar nombres de paquetes y scripts para desarrollo consistente en todo el monor
 
 ## 4. Scripts por paquete
 ### `@maxflow/api`
-- `dev`: servidor con recarga.
+- `dev`: compila TypeScript y arranca el servidor Node.
 - `build`: compilar TS.
 - `test`: vitest + supertest.
 - `lint`: lint de API.
@@ -30,7 +30,7 @@ Fijar nombres de paquetes y scripts para desarrollo consistente en todo el monor
 ### `@maxflow/web`
 - `dev`: vite dev.
 - `build`: vite build.
-- `test`: pruebas unitarias UI (si aplica).
+- `test`: ejecuta las pruebas del frontend con Vitest.
 - `lint`: lint de web.
 
 ### `services/engine-cpp`
@@ -57,5 +57,5 @@ pnpm run dev:full
 ## 6. Regla de cambios
 Si se cambia un nombre de paquete o script canonico:
 1. actualizar este documento,
-2. actualizar `docs/00-product/ImplementationRoute.md`,
+2. actualizar el [backlog vigente](../00-product/BACKLOG.md),
 3. actualizar `docs/50-operations/LocalRunbook.md`.

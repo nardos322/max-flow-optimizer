@@ -55,9 +55,9 @@ Congelar el stack tecnico del MVP para evitar scope creep y acelerar entrega de 
 - Optimizacion avanzada (equidad, preferencias, costos).
 - Arquitectura distribuida y colas de trabajos.
 
-## 7. Plan v1.1 / v2 (no bloquear v1)
-- v1.1: persistencia de corridas en SQLite y pantalla de historial.
-- v2: autenticacion, soporte multi-hospital y objetivos de optimizacion.
+## 7. Evolución después del MVP
+
+P1 incorporó SQLite e historial. P2a agregó optimización por equidad. P2b está pendiente de especificación y prevé preferencias de turno. Autenticación y soporte para varios hospitales quedan para etapas posteriores. [Backlog](../00-product/BACKLOG.md)
 
 ## 8. Criterio de cambio
 Este stack solo se cambia si:

@@ -1,5 +1,7 @@
 # P2 Implementation Route - Optimization v2
 
+P2a está integrada y verificada. Esta ruta conserva el plan de implementación de equidad. Las preferencias de turno de P2b están pendientes de especificación. [Verificación de P2a](../00-product/ReleaseChecklist.md#6-smoke-docker-compose) · [Backlog](../00-product/BACKLOG.md)
+
 ## 1. Objetivo
 Definir el orden de implementacion de P2a para agregar optimizacion por equidad usando min-cost max-flow sin romper P1.
 

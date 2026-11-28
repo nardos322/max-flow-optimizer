@@ -44,7 +44,7 @@ Senales:
 
 Respuesta:
 1. Mover item a `docs/00-product/BACKLOG.md` (P1/P2).
-2. Mantener foco en `docs/00-product/ImplementationRoute.md`.
+2. Mantener foco en el [backlog vigente](../00-product/BACKLOG.md).
 3. Solo aceptar cambios que bloqueen DoD.
 
 ## 6. Criterio de escalamiento

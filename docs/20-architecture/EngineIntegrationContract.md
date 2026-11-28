@@ -30,7 +30,7 @@ Payload API -> engine (`stdin`) v1:
 
 Reglas:
 - `requestId` es obligatorio en el contrato interno.
-- `input` contiene exactamente el payload HTTP publico validado.
+- La API valida la solicitud y excluye `metadata` al construir `input` para el motor. Conserva `optimization` cuando se solicita equidad. Si guarda la corrida, persiste la entrada original con sus metadatos.
 - `requestId` se usa para observabilidad y correlacion; no afecta el algoritmo ni la salida funcional.
 
 ## 3. Parametros operativos v1
