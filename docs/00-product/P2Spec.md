@@ -137,31 +137,36 @@ Ejemplo conceptual:
 Estos valores son parte del contrato funcional P2a y no deben cambiar sin actualizar fixtures, docs y criterios de aceptacion.
 
 ## 7. Response
-Cuando se solicita optimizacion, la response agrega `optimization`.
+Cuando se solicita `fairness` y la instancia es factible, la response agrega `optimization`.
 
 ```json
 {
-  "instanceId": "demo-001",
+  "instanceId": "fairness-balanced-choice",
   "feasible": true,
   "requiredFlow": 4,
   "maxFlow": 4,
-  "assignments": [],
+  "assignments": [
+    { "dayId": "d1", "medicId": "m1", "periodId": "p1" },
+    { "dayId": "d2", "medicId": "m2", "periodId": "p1" },
+    { "dayId": "d3", "medicId": "m3", "periodId": "p2" },
+    { "dayId": "d4", "medicId": "m2", "periodId": "p2" }
+  ],
   "stats": {
-    "nodes": 20,
-    "edges": 40,
-    "runtimeMs": 3
+    "nodes": 27,
+    "edges": 45,
+    "runtimeMs": 0
   },
   "optimization": {
     "objective": "fairness",
     "optimal": true,
-    "score": 2,
-    "totalCost": 2,
+    "score": 1,
+    "totalCost": 1,
     "maxAssignedDays": 2,
     "minAssignedDays": 1,
     "spread": 1,
     "loadByMedic": [
-      { "medicId": "m1", "medicName": "Ana", "assignedDays": 2 },
-      { "medicId": "m2", "medicName": "Luis", "assignedDays": 1 },
+      { "medicId": "m1", "medicName": "Ana", "assignedDays": 1 },
+      { "medicId": "m2", "medicName": "Luis", "assignedDays": 2 },
       { "medicId": "m3", "medicName": "Marta", "assignedDays": 1 }
     ]
   }
@@ -169,20 +174,17 @@ Cuando se solicita optimizacion, la response agrega `optimization`.
 ```
 
 Reglas:
-- `optimization` aparece solo si se pidio un objetivo distinto de `none`.
+- `optimization` aparece solo si se pidio `fairness` y `feasible=true`.
 - `optimal=true` significa que el motor encontro el flujo maximo de costo minimo para el modelo implementado.
-- `score` es un alias publico estable para comparar calidad dentro del mismo objetivo.
-- `totalCost` puede exponerse para trazabilidad tecnica.
+- `score` es igual a `spread` para `fairness`.
+- `totalCost` expone el costo tecnico que minimiza el motor.
 - `loadByMedic` se ordena por `medicId`.
 
 ## 8. Infactibilidad
 Si `objective='fairness'` y la instancia es infactible:
 - La response mantiene `feasible=false`.
 - Los diagnosticos P1 siguen aplicando.
-- `optimization` puede omitirse o incluir `optimal=false`; P2a debe elegir una sola regla y documentarla antes de implementar.
-
-Recomendacion:
-- Omitir `optimization` cuando `feasible=false`, porque no existe asignacion completa que optimizar.
+- La response omite `optimization`.
 
 ## 9. UI
 La UI debe:
@@ -200,7 +202,7 @@ JSON:
 
 CSV:
 - Mantiene columnas P1.
-- Agrega columnas P2 cuando existan:
+- Incluye siempre las columnas P2. Las celdas se dejan vacias en corridas sin `optimization`.
   - `optimizationObjective`
   - `optimizationScore`
   - `optimizationTotalCost`

@@ -1,18 +1,18 @@
 # apps/web
 
-Frontend React del MVP. Permite construir una instancia del problema, resolverla contra la API y visualizar si existe una asignacion factible de dias a medicos.
+Frontend React para construir una instancia, resolverla en modo Factibilidad o Equidad y consultar el historial de corridas.
 
 ## Responsabilidad
 
-- Exponer la experiencia principal del MVP en tres secciones: `Periodos`, `Medicos` y `Planificador`.
+- Exponer cuatro secciones: `Periodos`, `Medicos`, `Planificador` e `Historial`.
 - Mantener un `instanceDraft` compartido en memoria con React Context + reducer.
 - Permitir cargar fixtures para demo rapida.
 - Validar campos locales antes de enviar a la API.
-- Consumir `POST /v1/solve`.
+- Consumir `POST /v1/solve`, `GET /v1/runs` y `GET /v1/runs/:runId`.
 - Mostrar factibilidad, asignaciones, metricas y diagnosticos.
 - Exportar resultado JSON y CSV.
 
-La app no persiste datos en v1. El estado vive en memoria mientras la pagina esta abierta.
+El borrador activo vive en memoria mientras la pagina esta abierta. El historial se consulta desde la API, que guarda las corridas en SQLite cuando la persistencia esta habilitada.
 
 ## Experiencia De Usuario
 
@@ -41,13 +41,18 @@ La disponibilidad se edita por medico y los dias se muestran agrupados por perio
 Permite:
 
 - revisar un resumen de la instancia actual,
+- elegir `Factibilidad` (default) o `Equidad`,
 - ejecutar la resolucion,
 - ver `feasible=true/false`,
 - revisar asignaciones enriquecidas con fecha y nombre del medico,
-- ver metricas del motor,
+- ver metricas del motor y la distribucion de carga por medico en soluciones optimizadas,
 - exportar JSON y CSV.
 
 El CSV solo se habilita cuando el resultado es factible.
+
+### `Historial`
+
+Permite consultar corridas persistidas, ver su detalle y exportar el CSV de una corrida factible. El detalle muestra el objetivo y el `spread` si la corrida fue optimizada. `Usar como borrador` restaura la entrada y el objetivo de la corrida.
 
 ## Flujo De Datos
 
@@ -109,6 +114,7 @@ Notas:
 - `src/features/periods`: vista y componentes de periodos/dias.
 - `src/features/medics`: vista y componentes de medicos/disponibilidad.
 - `src/features/planner`: resolucion, resultado, metricas y exportacion.
+- `src/features/runs`: historial y detalle de corridas.
 - `src/features/draft`: selectores, ordenamiento y validacion local del draft.
 - `src/lib/api.ts`: cliente HTTP hacia la API.
 - `src/lib/fixture.ts`: carga y parseo de fixtures.
@@ -121,6 +127,7 @@ El estado global incluye:
 
 - `instanceDraft`: entrada editable del usuario.
 - `activeSection`: tab actual.
+- `optimizationObjective`: modo de resolucion seleccionado.
 - `lastSolveResult`: ultima respuesta exitosa o infactible.
 - `lastSolveError`: ultimo error de API/red.
 - `isSolving`: estado de envio.
@@ -142,8 +149,8 @@ JSON:
 CSV:
 
 - disponible solo si `feasible=true`,
-- usa `assignments` y los datos del draft para enriquecer filas,
-- columnas v1: `dayId,date,periodId,medicId,medicName`,
+- usa `assignments` y los datos del borrador actual o de la entrada persistida,
+- conserva las columnas de [exportacion CSV](../../docs/30-api/API.md#54-exportacion-ui-derivada-del-contrato) y deja vacias las celdas de optimizacion en corridas sin esas metricas,
 - filas ordenadas por `dayId`.
 
 ## Calidad

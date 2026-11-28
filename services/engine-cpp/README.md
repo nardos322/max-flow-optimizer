@@ -1,8 +1,8 @@
 # services/engine-cpp
 
-Motor C++ de flujo maximo para resolver la factibilidad de asignaciones con restricciones de capacidad.
+Motor C++ para resolver asignaciones con restricciones de capacidad y optimizar la equidad de carga.
 
-En el MVP, el caso de uso es asignar dias de feriado a medicos. El motor esta aislado de la UI y de la API HTTP: recibe una instancia normalizada, construye una red de flujo, ejecuta Dinic y emite una respuesta JSON deterministica.
+El motor recibe una instancia normalizada por CLI y emite el resultado en JSON. Usa Dinic para factibilidad y min-cost max-flow cuando el objetivo es `fairness`.
 
 ## Problema Modelado
 
@@ -18,7 +18,7 @@ La pregunta que responde el motor es:
 
 > Existe una asignacion que cubra todos los dias, usando solo disponibilidad valida, sin superar `C` y sin asignar mas de un dia del mismo periodo al mismo medico?
 
-El MVP resuelve factibilidad. No optimiza preferencias, equidad ni costos.
+En modo `fairness`, el motor conserva las mismas restricciones y minimiza el costo creciente de asignar dias adicionales a un mismo medico. Las metricas de optimizacion aparecen en las soluciones factibles. Ver [modelo de equidad](../../docs/10-model/Model.md#10-extension-p2a---optimizacion-por-equidad).
 
 ## Construccion De La Red
 

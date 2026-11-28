@@ -88,7 +88,7 @@ P1 esta cerrada a nivel codigo y documentacion cuando los checks anteriores esta
 - [x] La UI permite elegir `Factibilidad` o `Equidad`.
 - [x] La UI muestra metricas y distribucion por medico cuando existe `optimization`.
 - [x] Export JSON conserva la response completa.
-- [x] Export CSV agrega columnas P2 cuando existen metricas.
+- [x] Export CSV incluye columnas P2 fijas y las llena cuando existen metricas.
 - [x] Historial conserva request/response optimizados y muestra `objective`/`spread` en detalle.
 
 ### 2. Contratos y fixtures
@@ -116,6 +116,6 @@ P1 esta cerrada a nivel codigo y documentacion cuando los checks anteriores esta
 - [x] Benchmark report documenta comparativa P2.
 
 ### 6. Pendiente operativo
-- [ ] Smoke manual Docker Compose con flujo P2 completo.
+- [ ] Ejecutar el [smoke P2a con Docker Compose](../50-operations/LocalRunbook.md#72-smoke-p2a-con-docker-compose).
 
 Nota: el smoke Docker sigue pendiente por disponibilidad del entorno Docker, igual que en P1.

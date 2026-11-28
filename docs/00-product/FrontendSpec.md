@@ -3,6 +3,8 @@
 ## 1. Objetivo
 Definir el contrato visual y de componentes del frontend MVP para que la implementacion de `apps/web` no dependa de decisiones ad hoc durante el desarrollo.
 
+La interfaz actual amplia esta base con [historial y restauracion de corridas](P1Spec.md) y [modo Equidad](P2Spec.md#9-ui).
+
 ## 2. Alcance
 Este documento fija:
 - Mapa de pantallas.

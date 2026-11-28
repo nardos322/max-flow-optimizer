@@ -25,8 +25,11 @@ Formato recomendado:
 - No merge con CI en rojo.
 
 ## 5. Reglas de documentacion
-- Si cambia contrato o comportamiento visible, actualizar docs en el mismo PR.
-- Si surge idea fuera de alcance, registrar en `docs/00-product/BACKLOG.md`.
+- Antes de implementar cualquier cambio, crear o actualizar la especificacion correspondiente en `docs/`.
+- La especificacion debe incluir objetivo, alcance, comportamiento esperado, impacto en contratos y criterios de aceptacion verificables. Para un bug, describir el comportamiento actual y el esperado.
+- Si cambia el alcance o se toma una decision que cambia lo especificado, actualizar la especificacion antes de continuar la implementacion.
+- Registrar ideas nuevas en [BACKLOG.md](../00-product/BACKLOG.md) y enlazar la especificacion antes de iniciar el trabajo.
+- Enlazar la especificacion en el PR y mantener alineados los contratos, ejemplos y guias afectados.
 
 ## 6. Definicion de listo para review
 - Compila localmente.

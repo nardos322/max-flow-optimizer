@@ -172,7 +172,7 @@ DoD:
 - UI renderiza response P2.
 
 ### T5.3 Exportaciones
-- Agregar columnas P2 al CSV cuando existan.
+- Mantener las columnas P2 en el encabezado del CSV y llenar sus celdas cuando la respuesta incluye `optimization`.
 - Export JSON conserva response completa.
 
 DoD:

@@ -2,6 +2,7 @@
 
 ## Politica de uso
 - Todo item nuevo entra aqui primero.
+- Antes de iniciar su implementacion, enlazar la especificacion segun las [convenciones de trabajo](../40-quality/WorkflowConventions.md#5-reglas-de-documentacion).
 - Nada entra en implementacion v1 si no es bloqueo directo del DoD.
 - Prioridad: `P0` (MVP), `P1` (v1.1), `P2` (v2+).
 
@@ -32,7 +33,7 @@ Ruta de implementacion: `docs/00-product/P1ImplementationRoute.md`.
 Spec de alcance inicial: `docs/00-product/P2Spec.md`.
 Ruta de implementacion: `docs/00-product/P2ImplementationRoute.md`.
 
-1. P2a: Optimizacion por equidad con min-cost max-flow.
+1. P2a: Optimizacion por equidad con min-cost max-flow. Implementada, con smoke Docker pendiente en el [checklist de release](ReleaseChecklist.md#6-pendiente-operativo).
 2. Preferencias y penalizaciones configurables.
 3. Batch solving y pipelines de analitica/big data.
 4. Dashboard historico y tendencias.

@@ -18,8 +18,8 @@ Permitir evolucionar el proyecto (auth, persistencia, multi-hospital, analitica)
 
 ### 2.3 API con puertos/adaptadores
 - La API define interfaces (puertos) para:
-  - ejecutar solver (`SolverRunner`),
-  - persistir corridas (`ResultStore`, futuro).
+  - ejecutar solver (`EngineClient`),
+  - persistir y consultar corridas (`RunsStore`, con adaptador SQLite).
 - Implementaciones concretas (adaptadores) se enchufan sin tocar casos de uso.
 - El adaptador hacia el engine puede usar un contrato interno distinto del contrato HTTP publico.
 

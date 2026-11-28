@@ -1,6 +1,6 @@
-# Documentacion de Planificacion (Pre-codigo)
+# Documentacion del proyecto
 
-Este directorio contiene la especificacion completa del MVP antes de iniciar implementacion.
+Este directorio contiene las especificaciones y guias del MVP, P1 y P2a. Cada cambio empieza con una especificacion en `docs/` segun las [convenciones de trabajo](40-quality/WorkflowConventions.md#5-reglas-de-documentacion).
 
 ## Estructura
 ```text
@@ -35,6 +35,8 @@ docs/
 - `00-product/Roadmap.md`: plan de ejecucion.
 - `00-product/BACKLOG.md`: priorizacion por versiones.
 - `00-product/ImplementationRoute.md`: ruta en tareas secuenciadas.
+- `00-product/P1Spec.md` y `00-product/P1ImplementationRoute.md`: alcance y ruta de P1.
+- `00-product/P2Spec.md` y `00-product/P2ImplementationRoute.md`: alcance y ruta de P2a.
 - `00-product/ReleaseChecklist.md`: checklist de salida.
 - `00-product/DemoScript.md`: guion de demo para portfolio.
 - `00-product/FrontendSpec.md`: contrato visual y de componentes del frontend.

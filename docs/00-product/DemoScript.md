@@ -56,7 +56,7 @@ Mostrar de punta a punta que el sistema:
   - factibilidad solo busca una asignacion valida,
   - equidad busca una asignacion valida con carga mas pareja,
   - ninguna optimizacion puede violar disponibilidad, limite `C` ni maximo 1 dia por periodo.
-- Mostrar que el CSV agrega columnas P2 cuando existe `optimization`.
+- Mostrar los valores de las columnas P2 en el CSV de Equidad y las celdas vacias en el CSV de Factibilidad.
 
 ### Paso 5 - Historial y restauracion (90s)
 - Ir a `Historial`.

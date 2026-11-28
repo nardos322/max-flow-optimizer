@@ -1,4 +1,4 @@
-# Local Runbook - Arranque v1.1
+# Local Runbook - Arranque y verificacion
 
 ## 1. Objetivo
 Pasar de repositorio clonado a demo funcional local con comandos concretos.
@@ -107,6 +107,8 @@ Notas:
 - Para borrar historial de demo, usar `docker compose down -v`.
 
 ## 7. Verificacion rapida
+### 7.1 API y fixture base
+
 1. API health:
 ```bash
 curl -s http://localhost:3000/health
@@ -117,6 +119,15 @@ curl -s -X POST http://localhost:3000/v1/solve \
   -H "Content-Type: application/json" \
   --data-binary @packages/test-data/input/tiny-feasible.json
 ```
+
+### 7.2 Smoke P2a con Docker Compose
+
+1. Ejecutar `docker compose up --build -d` y comprobar con `docker compose ps` que la API este saludable. `curl -fsS http://localhost:3000/health` debe devolver `{"status":"ok"}`.
+2. Abrir la web en `http://127.0.0.1:4173` e importar [fairness-balanced-choice.json](../../packages/test-data/input/fairness-balanced-choice.json) con `Importar JSON`.
+3. En `Planificador`, resolver con `Factibilidad` y luego con `Equidad`. Ambos resultados deben ser factibles. El segundo debe mostrar `objective=fairness`, `score=1`, `spread=1` y `totalCost=1`.
+4. Abrir la corrida de Equidad en `Historial` y anotar su `runId`. Verificar que el detalle conserve `objective=fairness` y `spread=1`. Exportar CSV y comprobar que las columnas de optimizacion tengan valores.
+5. Ejecutar `docker compose down` para conservar el volumen y volver a levantar con `docker compose up -d`. Reabrir `Historial` y verificar que el mismo `runId` conserve sus metricas.
+6. Registrar el resultado en el [checklist de release](../00-product/ReleaseChecklist.md#6-pendiente-operativo).
 
 ## 8. Suite de calidad
 ```bash

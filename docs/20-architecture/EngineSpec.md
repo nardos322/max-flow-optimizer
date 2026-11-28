@@ -1,7 +1,7 @@
 # Especificacion del Motor C++ (CLI)
 
 ## 1. Objetivo
-Implementar un ejecutable C++ que reciba una instancia del problema y retorne factibilidad y asignaciones usando un algoritmo determinista de flujo maximo.
+El ejecutable C++ recibe una instancia y devuelve factibilidad y asignaciones. Usa Dinic por defecto y min-cost max-flow si se solicita `optimization.objective='fairness'`.
 
 ## 2. Interfaz de linea de comandos
 - Binario: `maxflow_engine`
@@ -30,6 +30,7 @@ Shape de entrada (`stdin`) v1:
 Reglas:
 - `requestId` es obligatorio para correlacion de logs.
 - `input` corresponde al request HTTP publico ya validado por API.
+- El objetivo opcional `fairness` sigue el [contrato P2a](../30-api/API.md#52-optimization---contrato-p2a).
 - En v1, el engine puede revalidar consistencia por defensa, pero la validacion primaria ocurre antes en API/domain.
 - En v1, el engine parsea `requestId` y lo conserva como parte del contrato interno, pero no emite logs propios persistentes; la correlacion operativa efectiva ocurre en la API, que ya conoce el `requestId` y el `engineExitCode`.
 
@@ -81,7 +82,7 @@ Formato de error JSON en stderr:
 
 ## 7. Complejidad esperada
 - Construccion de red: `O(E)`.
-- Resolucion Dinic: `O(V^2 * E)` en complejidad general.
+- Resolucion del modo Factibilidad con Dinic: `O(V^2 * E)` en complejidad general.
 - Memoria: `O(V + E)` para lista de adyacencia y residual.
 
 ## 8. Observabilidad minima

@@ -1,10 +1,10 @@
 # apps/api
 
-API HTTP del MVP. Es la capa que recibe requests publicos, valida la instancia, ejecuta el motor C++ y normaliza la respuesta para el frontend.
+API HTTP que valida instancias, ejecuta el motor C++ y devuelve resultados de factibilidad o equidad al frontend.
 
 ## Responsabilidad
 
-- Exponer `GET /health` y `POST /v1/solve`.
+- Exponer `GET /health`, `POST /v1/solve`, `GET /v1/runs` y `GET /v1/runs/:runId`.
 - Validar el contrato estructural con schemas compartidos desde `@maxflow/contracts`.
 - Aplicar validaciones semanticas desde `@maxflow/domain`.
 - Envolver el request con `requestId` para la integracion interna con el engine.
@@ -12,7 +12,7 @@ API HTTP del MVP. Es la capa que recibe requests publicos, valida la instancia, 
 - Mapear stdout/stderr/exit code del motor a respuestas HTTP estables.
 - Devolver resultados factibles, infactibles o errores con formato consistente.
 
-La API no persiste corridas en v1. Cada request se resuelve en memoria y la respuesta se devuelve directamente al cliente.
+Con `RUNS_PERSISTENCE_ENABLED=true`, la API guarda en SQLite el request y la respuesta de las resoluciones factibles e infactibles. La respuesta incluye `runId` y `createdAt`.
 
 ## Endpoints
 
@@ -28,7 +28,7 @@ Response:
 
 ### `POST /v1/solve`
 
-Valida y resuelve una instancia del problema.
+Valida y resuelve una instancia del problema. El modo por defecto resuelve factibilidad. Para solicitar equidad, enviar `"optimization": { "objective": "fairness" }`. Las respuestas factibles en ese modo incluyen metricas de optimizacion.
 
 Request conceptual:
 
@@ -36,7 +36,7 @@ Request conceptual:
 {
   "instanceId": "demo-001",
   "maxDaysPerMedic": 2,
-  "periods": [{ "id": "p1", "dayIds": ["d1", "d2"] }],
+  "periods": [{ "id": "p1", "dayIds": ["d1"] }],
   "days": [{ "id": "d1", "date": "2026-04-17" }],
   "medics": [{ "id": "m1", "name": "Ana" }],
   "availability": [{ "medicId": "m1", "dayId": "d1" }]
@@ -99,6 +99,13 @@ Response infactible:
 }
 ```
 
+### Historial de corridas
+
+- `GET /v1/runs` lista corridas con paginacion y filtros.
+- `GET /v1/runs/:runId` devuelve el detalle con el request y la respuesta persistidos, incluidos los datos de optimizacion cuando existan.
+
+Ver [contrato de historial](../../docs/30-api/API.md#61-get-v1runs).
+
 ## Flujo Interno
 
 ```text
@@ -110,6 +117,7 @@ HTTP request
   -> engine client
   -> maxflow_engine --stdin
   -> response normalization
+  -> SQLite persistence (if enabled)
   -> HTTP response
 ```
 
@@ -132,6 +140,8 @@ Variables:
 | `ENGINE_PATH` | ruta estandar del repo | Override opcional al binario C++. |
 | `ENGINE_TIMEOUT_MS` | `2000` | Timeout duro para el proceso del motor. |
 | `MAX_REQUEST_BYTES` | `2500000` | Tamano maximo del payload HTTP. |
+| `RUNS_DB_PATH` | `<repo-root>/data/app/maxflow.sqlite` | Ruta del archivo SQLite del historial. |
+| `RUNS_PERSISTENCE_ENABLED` | `true` | Habilita la persistencia de corridas. |
 | `MAX_DAYS` | `500` | Limite operativo de dias. |
 | `MAX_MEDICS` | `500` | Limite operativo de medicos. |
 | `MAX_PERIODS` | `100` | Limite operativo de periodos. |
@@ -170,6 +180,7 @@ Notas:
 - `src/routes`: definicion de paths y metodos HTTP.
 - `src/controllers`: adaptadores request/response.
 - `src/services`: caso de uso de resolucion.
+- `src/services/runsStore`: interfaz `RunsStore`, adaptador SQLite, mapeo de filas y hash de entrada.
 - `src/middleware`: request context y manejo transversal de errores.
 - `src/engineClient.ts`: cliente del binario C++.
 - `src/errors.ts`: errores propios y normalizacion.

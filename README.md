@@ -72,7 +72,7 @@ Incluido en P2:
 - Diagnostico enriquecido para casos infactibles.
 - Persistencia local de corridas en SQLite.
 - Restauracion de una corrida historica como borrador.
-- Exportacion JSON y CSV enriquecido para resultado actual e historico, incluyendo columnas P2 cuando existen.
+- Exportacion JSON y CSV enriquecido para resultado actual e historico. El CSV siempre incluye columnas P2 y las llena en corridas con metricas de optimizacion.
 - Comparativa local de performance con `pnpm analytics:compare`, distinguiendo `none` y `fairness`.
 - Demo reproducible con Docker Compose.
 - Tests unitarios, integracion API, smoke, benchmark local y quality gates.
@@ -207,7 +207,7 @@ Evolucion recomendada para v2:
 - P1 completada: persistencia SQLite, historial, restauracion, diagnosticos enriquecidos, CSV P1, comparativa de performance y Docker Compose.
 - P2 completada: contratos de optimizacion, min-cost max-flow, API, UI de equidad, CSV P2, historial y comparativa `none` vs `fairness`.
 - Verificacion local ejecutada para P2: `pnpm test`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm analytics:compare`.
-- Pendiente operativo: smoke manual de `docker compose up --build` en una maquina con Docker disponible.
+- Pendiente operativo: [smoke P2a con Docker Compose](docs/50-operations/LocalRunbook.md#72-smoke-p2a-con-docker-compose).
 - Release checklist documentado en [ReleaseChecklist.md](docs/00-product/ReleaseChecklist.md).
 - Backlog priorizado en [BACKLOG.md](docs/00-product/BACKLOG.md).
 

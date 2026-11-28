@@ -192,7 +192,7 @@ Si se excede un limite, la API responde `400` con `code=INVALID_INPUT` y `detail
 - En request, `optimization.objective='fairness'` solicita optimizacion por equidad.
 - En response factible, `optimization.objective` es `fairness`.
 - `optimal=true` indica que el motor encontro el flujo maximo de costo minimo para el modelo implementado.
-- `score` es el valor publico para comparar soluciones del mismo objetivo.
+- `score` es igual a `spread` para `fairness`.
 - `totalCost` expone el costo tecnico de min-cost max-flow.
 - `loadByMedic` lista carga final por medico, ordenada por `medicId`.
 - `spread = maxAssignedDays - minAssignedDays`.
@@ -211,7 +211,7 @@ Si se excede un limite, la API responde `400` con `code=INVALID_INPUT` y `detail
 - Export CSV de resultado actual: se deriva de `solveResponse.assignments` unido con el `instanceDraft` actual del frontend.
 - Export CSV historico: se deriva de `run.response.assignments` unido con `run.input`.
 - Columnas CSV P1: `runId,createdAt,instanceId,status,dayId,date,periodId,medicId,medicName,requiredFlow,maxFlow,runtimeMs`.
-- Columnas CSV P2 cuando existan metricas: `optimizationObjective,optimizationScore,optimizationTotalCost,medicAssignedDays,loadSpread`.
+- Columnas CSV P2 fijas: `optimizationObjective,optimizationScore,optimizationTotalCost,medicAssignedDays,loadSpread`. Las celdas quedan vacias en corridas sin `optimization`.
 - Filas CSV ordenadas por `dayId`.
 - `dayId`, `periodId`, `medicId`: salen de `assignments`.
 - `date`: se resuelve desde `days`.
