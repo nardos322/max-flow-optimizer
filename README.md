@@ -171,13 +171,13 @@ pnpm typecheck
 
 ## Flujo De Demo
 
-1. Pulsar `Importar JSON` y cargar el [fixture de entrada de Equidad](packages/test-data/input/fairness-balanced-choice.json).
-2. Revisar en `Periodos` las fechas a cubrir y en `Medicos` la disponibilidad por dia.
-3. En `Planificador`, resolver primero en `Factibilidad` y luego en `Equidad`. Ambos modos cubren los cuatro dias del fixture. Equidad reduce la diferencia entre la carga maxima y minima de 2 a 1.
+1. Pulsar `Importar JSON` y cargar [argentina-holiday-guards-2026.json](packages/test-data/input/argentina-holiday-guards-2026.json). Incluye 47 guardias en 15 bloques, con Carnaval, Semana Santa y puentes turisticos.
+2. En `Periodos`, mostrar un bloque de cuatro dias. En `Medicos`, revisar la disponibilidad de una persona. El fixture trae las disponibilidades precargadas.
+3. En `Planificador`, resolver en `Factibilidad` y luego en `Equidad`. Ambos modos cubren las 47 guardias. Factibilidad asigna entre 0 y 6 por medico, y Equidad entre 3 y 4.
 4. Exportar JSON o CSV y abrir la corrida de Equidad en `Historial` para revisar sus metricas. `Usar como borrador` recupera la entrada para editarla y volver a resolver.
 5. Cargar `Caso infactible` y resolver para consultar el diagnostico de dias sin cubrir.
 
-El guion completo esta en [DemoScript.md](docs/00-product/DemoScript.md).
+El [guion completo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano) explica el caso anual. Para comparar los dos modos con cuatro fechas, usar [fairness-balanced-choice.json](packages/test-data/input/fairness-balanced-choice.json).
 
 ## Calidad
 

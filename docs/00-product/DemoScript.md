@@ -13,12 +13,17 @@ Mostrar de punta a punta que el sistema:
 ## 2. Preparacion previa
 - Tener el proyecto corriendo (`web` + `api` + `engine`).
 - Confirmar que `RUNS_PERSISTENCE_ENABLED=true`.
-- Tener listos 2 fixtures:
-  - `tiny-feasible.json`
-  - `tiny-infeasible-availability.json`
-- Tener listo el fixture P2:
-  - `fairness-balanced-choice.json`
+- Preparar [argentina-holiday-guards-2026.json](../../packages/test-data/input/argentina-holiday-guards-2026.json) para la demo principal y `tiny-infeasible-availability.json` para mostrar diagnosticos.
+- Para una demo corta con cuatro fechas, usar [fairness-balanced-choice.json](../../packages/test-data/input/fairness-balanced-choice.json).
 - Opcional para demo one-command: correr con `docker compose up --build`.
+
+### Guardias de feriados de un ano
+
+- Usar los feriados nacionales de Argentina de 2026 y los dias no laborables con fines turisticos. Incluir los sabados y domingos contiguos a esos dias como parte del mismo bloque de guardias. El alcance de la demo es nacional y cubre 47 fechas en 15 periodos.
+- Usar 14 medicos ficticios y cuatro disponibles por dia. Cada dia requiere una guardia. Cada medico puede cubrir hasta una guardia por bloque y seis en todo el ano.
+- El JSON trae las disponibilidades precargadas para mostrar la asignacion anual. En una futura version, cada medico podria cargar sus propias fechas y la coordinacion podria resolver con las disponibilidades reunidas.
+
+Las fechas se basan en el [calendario nacional 2026](https://www.argentina.gob.ar/node/488437), el [calendario del Tribunal Fiscal](https://www.argentina.gob.ar/tribunalfiscal/calendario) y la [resolucion de dias no laborables con fines turisticos](https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%83%C2%B3n-164-2025-421799).
 
 ## 3. Guion recomendado
 ### Paso 1 - Contexto rapido (30s)
@@ -26,16 +31,16 @@ Mostrar de punta a punta que el sistema:
 - Mencionar que se modela como red de flujo.
 - Mostrar que la UI esta separada en `Periodos`, `Medicos`, `Planificador` e `Historial`.
 
-### Paso 2 - Armado del caso factible (90s)
-- Cargar `tiny-feasible.json` usando `Fixture OK`, importando JSON o poblando manualmente la UI.
-- En `Periodos`, mostrar periodos y dias.
-- En `Medicos`, mostrar medicos y disponibilidad.
-- En `Planificador`, verificar el resumen consolidado de la instancia.
+### Paso 2 - Carga del calendario anual (90s)
+- Pulsar `Importar JSON` y cargar `argentina-holiday-guards-2026.json`.
+- En `Periodos`, mostrar Carnaval (14 al 17 de febrero) o Independencia con puente (9 al 12 de julio).
+- En `Medicos`, mostrar la disponibilidad de una persona en un bloque.
+- En `Planificador`, mostrar el resumen de 47 fechas, 15 periodos, 14 medicos y 188 pares medico-fecha disponibles.
 
 ### Paso 3 - Resolver caso factible base (60s)
-- Ejecutar `POST /v1/solve` desde `Planificador`.
+- Resolver en modo `Factibilidad` desde `Planificador`.
 - Mostrar:
-  - `feasible=true`,
+  - `feasible=true` y cobertura `47/47`,
   - `runId` y `createdAt`,
   - tabla `dayId -> medicId`,
   - metricas (`maxFlow`, `runtimeMs`, `nodes`, `edges`).
@@ -43,9 +48,8 @@ Mostrar de punta a punta que el sistema:
 - Mostrar export JSON/CSV con columnas base.
 
 ### Paso 4 - Equidad P2 (90s)
-- Cargar o importar `fairness-balanced-choice.json`.
-- Resolver primero en modo `Factibilidad`.
-- Cambiar modo a `Equidad` y resolver de nuevo.
+- Con el mismo calendario, cambiar el modo a `Equidad` y resolver de nuevo.
+- Comparar el reparto de referencia. Factibilidad asigna entre 0 y 6 guardias por medico. Equidad asigna entre 3 y 4, con la misma cobertura de `47/47`.
 - Mostrar:
   - `optimization.objective=fairness`,
   - `score`,
@@ -69,7 +73,7 @@ Mostrar de punta a punta que el sistema:
 - Explicar que el resultado anterior queda invalidado porque el draft restaurado es la fuente actual.
 
 ### Paso 6 - Caso infactible (90s)
-- Cargar `tiny-infeasible-availability.json` usando `Fixture KO` o importando JSON.
+- Cargar `tiny-infeasible-availability.json` usando `Caso infactible` o importando JSON.
 - Recorrer rapido `Periodos` y `Medicos` para mostrar que la entrada cambio.
 - Ejecutar solucion desde `Planificador`.
 - Mostrar:

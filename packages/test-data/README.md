@@ -20,13 +20,16 @@ packages/test-data/
 │   ├── valid-same-instance-different-order.json
 │   ├── fairness-balanced-choice.json
 │   ├── medium-random-50x50.json
-│   └── large-random-200x200.json
+│   ├── large-random-200x200.json
+│   └── argentina-holiday-guards-2026.json
 └── expected/
     ├── *.response.json
     └── *.error.json
 ```
 
 Para probar Equidad desde la web, importar [input/fairness-balanced-choice.json](input/fairness-balanced-choice.json). [expected/fairness-balanced-choice.response.json](expected/fairness-balanced-choice.response.json) es la salida esperada. Ambos archivos estan registrados en [fixtures.manifest.json](fixtures.manifest.json).
+
+Para demostrar la planificacion anual de feriados, usar [input/argentina-holiday-guards-2026.json](input/argentina-holiday-guards-2026.json). Contiene 47 guardias en 15 bloques y 14 medicos ficticios. Esta registrado como benchmark y se valida por invariantes. Ver [guion de demo anual](../../docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano).
 
 ## Convenciones
 - Inputs en `kebab-case`.

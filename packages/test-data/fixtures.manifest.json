@@ -98,6 +98,13 @@
       "expectedPath": null,
       "category": "benchmark",
       "assertionMode": "invariants-only"
+    },
+    {
+      "id": "argentina-holiday-guards-2026",
+      "inputPath": "input/argentina-holiday-guards-2026.json",
+      "expectedPath": null,
+      "category": "benchmark",
+      "assertionMode": "invariants-only"
     }
   ]
 }
