@@ -172,10 +172,10 @@ pnpm typecheck
 ## Flujo De Demo
 
 1. Pulsar `Importar JSON` y cargar [argentina-holiday-guards-2026.json](packages/test-data/input/argentina-holiday-guards-2026.json). Incluye 47 guardias en 15 bloques, con Carnaval, Semana Santa y puentes turisticos.
-2. En `Periodos`, mostrar un bloque de cuatro dias. En `Medicos`, revisar la disponibilidad de una persona. El fixture trae las disponibilidades precargadas.
-3. En `Planificador`, resolver en `Factibilidad` y luego en `Equidad`. Ambos modos cubren las 47 guardias. Factibilidad asigna entre 0 y 6 por medico, y Equidad entre 3 y 4.
-4. Exportar JSON o CSV y abrir la corrida de Equidad en `Historial` para revisar sus metricas. `Usar como borrador` recupera la entrada para editarla y volver a resolver.
-5. Cargar `Caso infactible` y resolver para consultar el diagnostico de dias sin cubrir.
+2. En **Periodos**, abrir Carnaval en el calendario cronológico para ver sus cuatro fechas. En **Médicos**, abrir una persona para consultar su disponibilidad precargada.
+3. En **Planificador**, resolver en **Factibilidad** y luego en **Equidad**. Ambos modos cubren 47 de 47 guardias. Factibilidad asigna entre 0 y 6 por médico, y Equidad muestra un reparto de 3 a 4 en el gráfico.
+4. Filtrar las asignaciones por Carnaval para ver cuatro filas. **Exportar CSV** conserva las 47 asignaciones. En **Historial**, **Usar como borrador** recupera la entrada para editarla y volver a resolver.
+5. Cargar **Caso infactible** y resolver. El diagnóstico señala la fecha sin cubrir y **Revisar disponibilidad** abre el periodo afectado en **Médicos**.
 
 El [guion completo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano) explica el caso anual. Para comparar los dos modos con cuatro fechas, usar [fairness-balanced-choice.json](packages/test-data/input/fairness-balanced-choice.json).
 
@@ -202,3 +202,4 @@ El [guion completo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano
 3. [Model.md](docs/10-model/Model.md)
 4. [API.md](docs/30-api/API.md)
 5. [LocalRunbook.md](docs/50-operations/LocalRunbook.md)
+6. [Especificación y verificación de UX](docs/00-product/PlannerUXSpec.md)
