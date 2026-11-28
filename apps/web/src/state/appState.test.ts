@@ -33,9 +33,11 @@ const runDetail: RunDetailV1 = {
 
 describe('appStateReducer', () => {
   it('reviews the affected period without clearing the result until availability changes', () => {
+    const solveId = Symbol();
+    const draft = appStateReducer(initialAppState, { type: 'loadFixture' });
     const solved = appStateReducer(
-      appStateReducer(initialAppState, { type: 'loadFixture' }),
-      { type: 'solveSuccess', result: runDetail.response }
+      appStateReducer(draft, { type: 'beginSolve', solveId }),
+      { type: 'solveSuccess', solveId, result: runDetail.response }
     );
     const review = appStateReducer(solved, { type: 'reviewAvailability', periodId: 'p2' });
 
@@ -53,6 +55,28 @@ describe('appStateReducer', () => {
     expect(appStateReducer(edited, { type: 'loadFixture' }).availabilityReviewPeriodId).toBeNull();
   });
 
+  it('ignores old successes and errors after a new draft starts solving', () => {
+    const oldSolveId = Symbol();
+    const newSolveId = Symbol();
+    const pending = appStateReducer(initialAppState, { type: 'beginSolve', solveId: oldSolveId });
+    const imported = appStateReducer(pending, { type: 'replaceDraft', draft: FIXTURE_DRAFT });
+    const lateSuccess = { type: 'solveSuccess', solveId: oldSolveId, result: runDetail.response } as const;
+
+    expect(appStateReducer(imported, lateSuccess)).toBe(imported);
+
+    const current = appStateReducer(imported, { type: 'beginSolve', solveId: newSolveId });
+    expect(appStateReducer(current, lateSuccess)).toBe(current);
+    expect(appStateReducer(current, {
+      type: 'solveError',
+      solveId: oldSolveId,
+      error: { requestId: 'old', timestamp: runDetail.createdAt, code: 'INTERNAL_ERROR', message: 'Failed' }
+    })).toBe(current);
+    expect(appStateReducer(current, { ...lateSuccess, solveId: newSolveId })).toMatchObject({
+      activeSolveId: null,
+      lastSolveResult: runDetail.response
+    });
+  });
+
   it('loads the canonical fixture and clears previous solve state', () => {
     const nextState = appStateReducer(
       {
@@ -63,7 +87,7 @@ describe('appStateReducer', () => {
           code: 'INVALID_INPUT',
           message: 'broken'
         },
-        isSolving: true
+        activeSolveId: Symbol()
       },
       { type: 'loadFixture' }
     );
@@ -71,7 +95,7 @@ describe('appStateReducer', () => {
     expect(nextState.instanceDraft).toEqual(FIXTURE_DRAFT);
     expect(nextState.lastSolveResult).toBeNull();
     expect(nextState.lastSolveError).toBeNull();
-    expect(nextState.isSolving).toBe(false);
+    expect(nextState.activeSolveId).toBeNull();
   });
 
   it('removes related period assignments and availability when deleting a day', () => {
@@ -171,7 +195,7 @@ describe('appStateReducer', () => {
       {
         ...initialAppState,
         lastSolveResult: runDetail.response,
-        isSolving: true
+        activeSolveId: Symbol()
       },
       { type: 'setOptimizationObjective', objective: 'fairness' }
     );
@@ -179,7 +203,7 @@ describe('appStateReducer', () => {
     expect(nextState.optimizationObjective).toBe('fairness');
     expect(nextState.lastSolveResult).toBeNull();
     expect(nextState.lastSolveError).toBeNull();
-    expect(nextState.isSolving).toBe(false);
+    expect(nextState.activeSolveId).toBeNull();
   });
 
   it('restores a selected run as the active draft and clears solve state', () => {

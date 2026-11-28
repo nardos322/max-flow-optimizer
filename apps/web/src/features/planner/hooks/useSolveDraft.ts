@@ -7,14 +7,16 @@ export function useSolveDraft() {
   const dispatch = useAppDispatch();
 
   const runSolve = async () => {
-    dispatch({ type: 'beginSolve' });
+    const solveId = Symbol();
+    dispatch({ type: 'beginSolve', solveId });
 
     try {
       const result = await solveDraft(state.instanceDraft, state.optimizationObjective);
-      dispatch({ type: 'solveSuccess', result });
+      dispatch({ type: 'solveSuccess', solveId, result });
     } catch (error) {
       dispatch({
         type: 'solveError',
+        solveId,
         error: isApiErrorDetails(error)
           ? error
           : {

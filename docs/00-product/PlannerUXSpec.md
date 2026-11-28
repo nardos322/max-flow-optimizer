@@ -65,6 +65,12 @@ En el caso anual, los formularios ocupan el inicio de Periodos, los bloques se o
 - Con [el fixture de fechas no consecutivas](../../packages/test-data/input/valid-non-contiguous-period.json), el resumen distingue las fechas separadas. Una fecha que se quita de un bloque aparece en **Fechas sin periodo** y se puede volver a asignar.
 - A 390 px no hay desplazamiento horizontal de la página. Editar una fecha desde su bloque abre el formulario con la fecha y el periodo actuales. Al guardar, se actualiza el bloque sin perder la disponibilidad asociada a la fecha.
 
+## Respuestas de resolución tardías
+
+Si se edita, importa o restaura un borrador, o se cambia el modo mientras hay una resolución pendiente, su respuesta deja de ser vigente para el Planificador. Solo la solicitud vigente puede actualizar el resultado, el error o el indicador de carga. La API puede completar y guardar la corrida original en Historial con los datos que recibió.
+
+Criterios de aceptación: una respuesta tardía no se muestra sobre otro borrador y un error tardío no interrumpe una resolución más reciente. La respuesta vigente se sigue mostrando. El cambio es local al frontend y conserva los contratos.
+
 ## Verificación por entrega
 
 Probar en escritorio y a 390 px con el fixture anual y los casos infactibles mencionados. Ejecutar las pruebas existentes del frontend y guardar evidencia de los criterios cubiertos. Antes de cerrar el conjunto, repetir el recorrido con Docker Compose y comprobar que el historial permite abrir y restaurar una corrida y que las exportaciones siguen incluyendo los datos completos.

@@ -16,7 +16,8 @@ export function PlannerPage() {
   const dispatch = useAppDispatch();
   const { runSolve } = useSolveDraft();
   const draftIssues = getDraftIssues(state.instanceDraft);
-  const result = state.isSolving || state.lastSolveError ? null : state.lastSolveResult;
+  const isSolving = state.activeSolveId !== null;
+  const result = isSolving || state.lastSolveError ? null : state.lastSolveResult;
   const optimization = result?.optimization;
   const loadRange = optimization && (
     optimization.minAssignedDays === optimization.maxAssignedDays
@@ -25,7 +26,7 @@ export function PlannerPage() {
   );
   const status = state.lastSolveError
     ? { tone: 'error', label: 'Error' } as const
-    : state.isSolving
+    : isSolving
       ? { tone: 'draft', label: 'Resolviendo' } as const
       : result?.feasible
         ? { tone: 'feasible', label: 'Factible' } as const
@@ -42,7 +43,7 @@ export function PlannerPage() {
       <InputSummaryPanel instanceDraft={state.instanceDraft} draftIssues={draftIssues} />
       <SolveActionsPanel
         draftIssue={draftIssues[0] ?? null}
-        isSolving={state.isSolving}
+        isSolving={isSolving}
         lastSolveError={state.lastSolveError}
         optimizationObjective={state.optimizationObjective}
         onOptimizationObjectiveChange={(objective) => dispatch({ type: 'setOptimizationObjective', objective })}

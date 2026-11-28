@@ -22,9 +22,9 @@ export type AppAction =
   | { type: 'deleteMedic'; medicId: string }
   | { type: 'toggleAvailability'; medicId: string; dayId: string }
   | { type: 'setOptimizationObjective'; objective: OptimizationObjectiveV1 }
-  | { type: 'beginSolve' }
-  | { type: 'solveSuccess'; result: SolveResponseV1 }
-  | { type: 'solveError'; error: ApiErrorDetails }
+  | { type: 'beginSolve'; solveId: symbol }
+  | { type: 'solveSuccess'; solveId: symbol; result: SolveResponseV1 }
+  | { type: 'solveError'; solveId: symbol; error: ApiErrorDetails }
   | { type: 'beginLoadRuns' }
   | { type: 'loadRunsSuccess'; result: RunsListResponseV1 }
   | { type: 'loadRunsError'; error: ApiErrorDetails }

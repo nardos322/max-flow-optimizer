@@ -20,7 +20,7 @@ export const initialAppState: AppState = {
   instanceDraft: createEmptyDraft(),
   lastSolveResult: null,
   lastSolveError: null,
-  isSolving: false,
+  activeSolveId: null,
   optimizationObjective: 'none',
   runsList: null,
   selectedRun: null,
@@ -67,28 +67,30 @@ export function appStateReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         optimizationObjective: action.objective,
-        isSolving: false,
+        activeSolveId: null,
         lastSolveResult: null,
         lastSolveError: null
       };
     case 'beginSolve':
       return {
         ...state,
-        isSolving: true,
+        activeSolveId: action.solveId,
         lastSolveError: null
       };
     case 'solveSuccess':
+      if (state.activeSolveId !== action.solveId) return state;
       return {
         ...state,
-        isSolving: false,
+        activeSolveId: null,
         lastSolveResult: action.result,
         lastSolveError: null,
         instanceDraft: sortDraft(state.instanceDraft)
       };
     case 'solveError':
+      if (state.activeSolveId !== action.solveId) return state;
       return {
         ...state,
-        isSolving: false,
+        activeSolveId: null,
         lastSolveError: action.error
       };
     case 'beginLoadRuns':
@@ -149,7 +151,7 @@ function resetSolveState(state: AppState, instanceDraft: InstanceDraft): AppStat
   return {
     ...state,
     instanceDraft,
-    isSolving: false,
+    activeSolveId: null,
     lastSolveResult: null,
     lastSolveError: null
   };

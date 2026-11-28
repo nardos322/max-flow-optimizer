@@ -20,7 +20,7 @@ export type AppState = {
   instanceDraft: InstanceDraft;
   lastSolveResult: SolveResponseV1 | null;
   lastSolveError: ApiErrorDetails | null;
-  isSolving: boolean;
+  activeSolveId: symbol | null;
   optimizationObjective: OptimizationObjectiveV1;
   runsList: RunsListResponseV1 | null;
   selectedRun: RunDetailV1 | null;
