@@ -66,17 +66,17 @@ Se publica v1 solo si todos los checks anteriores estan completos.
 - [x] `pnpm typecheck` en verde.
 - [x] `pnpm analytics:compare` en verde.
 
-### 4. Smoke manual pendiente
-- [ ] `docker compose up --build` levanta API y web.
-- [ ] Healthcheck API responde ok dentro de Docker Compose.
-- [ ] Resolver fixture desde web persiste una corrida.
-- [ ] Historial muestra la corrida persistida.
-- [ ] La corrida persiste tras `docker compose down` y nuevo `docker compose up`.
+### 4. Smoke Docker Compose
+- [x] `docker compose up --build` levanta API y web.
+- [x] Healthcheck API responde ok dentro de Docker Compose.
+- [x] Resolver fixture desde web persiste una corrida.
+- [x] Historial muestra la corrida persistida.
+- [x] La corrida persiste tras `docker compose down` y nuevo `docker compose up`.
 
-Nota: el smoke Docker queda pendiente porque el entorno WSL usado para esta revision no tiene Docker disponible.
+Estos checks se verificaron sobre P2a en el [smoke Docker del 2026-11-28](#6-smoke-docker-compose).
 
 ### 5. Criterio de salida
-P1 esta cerrada a nivel codigo y documentacion cuando los checks anteriores estan completos. Para publicarla como release demostrable, ejecutar y marcar el smoke Docker manual en una maquina con Docker activo.
+P1 esta cerrada cuando los checks anteriores estan completos, incluido el smoke Docker.
 
 ## P2 - Optimization v2
 ### 1. Funcionalidad
@@ -115,7 +115,7 @@ P1 esta cerrada a nivel codigo y documentacion cuando los checks anteriores esta
 - [x] Demo script explica diferencia entre factibilidad y optimizacion.
 - [x] Benchmark report documenta comparativa P2.
 
-### 6. Pendiente operativo
-- [ ] Ejecutar el [smoke P2a con Docker Compose](../50-operations/LocalRunbook.md#72-smoke-p2a-con-docker-compose).
+### 6. Smoke Docker Compose
+- [x] Ejecutar el [smoke P2a con Docker Compose](../50-operations/LocalRunbook.md#72-smoke-p2a-con-docker-compose).
 
-Nota: el smoke Docker sigue pendiente por disponibilidad del entorno Docker, igual que en P1.
+Verificado el 2026-11-28 sobre `3a3a0b4` en Docker Desktop con Ubuntu WSL y Chromium. El fixture `fairness-balanced-choice` fue factible en ambos modos. El `spread` bajo de 2 a 1 en Equidad, con `score=1` y `totalCost=1`. El CSV de Factibilidad mostro las celdas de optimizacion vacias y el CSV historico de Equidad incluyo sus metricas. Tras recrear los contenedores conservando el volumen SQLite, el historial devolvio la misma corrida completa (`a535033e-1e15-498d-9184-e7e20c5fe231`).

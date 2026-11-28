@@ -127,7 +127,7 @@ curl -s -X POST http://localhost:3000/v1/solve \
 3. En `Planificador`, resolver con `Factibilidad` y luego con `Equidad`. Ambos resultados deben ser factibles. El segundo debe mostrar `objective=fairness`, `score=1`, `spread=1` y `totalCost=1`.
 4. Abrir la corrida de Equidad en `Historial` y anotar su `runId`. Verificar que el detalle conserve `objective=fairness` y `spread=1`. Exportar CSV y comprobar que las columnas de optimizacion tengan valores.
 5. Ejecutar `docker compose down` para conservar el volumen y volver a levantar con `docker compose up -d`. Reabrir `Historial` y verificar que el mismo `runId` conserve sus metricas.
-6. Registrar el resultado en el [checklist de release](../00-product/ReleaseChecklist.md#6-pendiente-operativo).
+6. Registrar el resultado en el [checklist de release](../00-product/ReleaseChecklist.md#6-smoke-docker-compose).
 
 ## 8. Suite de calidad
 ```bash

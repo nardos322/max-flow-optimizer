@@ -207,7 +207,7 @@ Evolucion recomendada para v2:
 - P1 completada: persistencia SQLite, historial, restauracion, diagnosticos enriquecidos, CSV P1, comparativa de performance y Docker Compose.
 - P2 completada: contratos de optimizacion, min-cost max-flow, API, UI de equidad, CSV P2, historial y comparativa `none` vs `fairness`.
 - Verificacion local ejecutada para P2: `pnpm test`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm analytics:compare`.
-- Pendiente operativo: [smoke P2a con Docker Compose](docs/50-operations/LocalRunbook.md#72-smoke-p2a-con-docker-compose).
+- [Smoke P2a con Docker Compose](docs/00-product/ReleaseChecklist.md#6-smoke-docker-compose) verificado en navegador, incluida la persistencia del historial tras recrear los contenedores.
 - Release checklist documentado en [ReleaseChecklist.md](docs/00-product/ReleaseChecklist.md).
 - Backlog priorizado en [BACKLOG.md](docs/00-product/BACKLOG.md).
 

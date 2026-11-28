@@ -33,7 +33,7 @@ Ruta de implementacion: `docs/00-product/P1ImplementationRoute.md`.
 Spec de alcance inicial: `docs/00-product/P2Spec.md`.
 Ruta de implementacion: `docs/00-product/P2ImplementationRoute.md`.
 
-1. P2a: Optimizacion por equidad con min-cost max-flow. Implementada, con smoke Docker pendiente en el [checklist de release](ReleaseChecklist.md#6-pendiente-operativo).
+1. P2a: Optimizacion por equidad con min-cost max-flow. Implementada y verificada con [Docker Compose](ReleaseChecklist.md#6-smoke-docker-compose).
 2. Preferencias y penalizaciones configurables.
 3. Batch solving y pipelines de analitica/big data.
 4. Dashboard historico y tendencias.
