@@ -98,8 +98,8 @@ flowchart LR
   API --> CONTRACTS["packages/contracts<br/>Schemas Zod + tipos"]
   API --> DOMAIN["packages/domain<br/>Validaciones semanticas"]
   UI --> CONTRACTS
-  ENGINE --> FIXTURES["packages/test-data<br/>Fixtures canonicos"]
-  API --> FIXTURES
+  FIXTURES["packages/test-data<br/>Fixtures canonicos"] -. "importacion manual para demo" .-> UI
+  FIXTURES -. "datos de prueba" .-> TESTS["Pruebas<br/>contracts, API y engine"]
 ```
 
 ## Estructura
