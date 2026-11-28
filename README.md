@@ -13,9 +13,11 @@ Planificador de guardias médicas para feriados. A partir de las fechas, la disp
 ![pnpm](https://img.shields.io/badge/pnpm-F69220?logo=pnpm&logoColor=white)
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
 
-**Demo anual de feriados argentinos.** Con las mismas disponibilidades, ambos modos cubren las 47 guardias. En Factibilidad, cada médico recibe entre 0 y 6 guardias. En Equidad, entre 3 y 4. Podés reproducir la comparación con el [fixture anual](packages/test-data/input/argentina-holiday-guards-2026.json) y el [guion de la demo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano).
+**Demo anual de feriados argentinos.** El ejemplo abarca 47 fechas agrupadas en 15 períodos de feriados y trae precargada la disponibilidad de 14 médicos. Ambos modos cubren las 47 guardias. En Factibilidad, cada médico recibe entre 0 y 6 guardias. En Equidad, entre 3 y 4. Podés reproducir la comparación con el [fixture anual](packages/test-data/input/argentina-holiday-guards-2026.json) y el [guion de la demo](docs/00-product/DemoScript.md#guardias-de-feriados-de-un-ano).
 
 ![Planificador en modo Equidad con 47 de 47 guardias cubiertas y entre 3 y 4 guardias por médico](docs/00-product/assets/equidad-anual.png)
+
+[Probar la demo con Docker](#probar-la-demo-con-docker) · [Recorrido por el planificador](#recorrido-por-el-planificador)
 
 ## Problema que resuelve
 
