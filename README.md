@@ -95,9 +95,10 @@ flowchart LR
   UI["apps/web<br/>React + Vite"] -->|"POST /v1/solve"| API["apps/api<br/>Express + TypeScript"]
   API -->|"stdin JSON wrapper<br/>requestId + input"| ENGINE["services/engine-cpp<br/>max-flow + min-cost"]
   API --> SQLITE["SQLite<br/>historial local"]
-  API --> CONTRACTS["packages/contracts<br/>Schemas Zod + tipos"]
-  API --> DOMAIN["packages/domain<br/>Validaciones semanticas"]
-  UI --> CONTRACTS
+  API -. "schemas y tipos compartidos" .-> CONTRACTS["packages/contracts<br/>Schemas Zod + tipos"]
+  API -. "validacion semantica" .-> DOMAIN["packages/domain<br/>Reglas compartidas"]
+  UI -. "schemas y tipos compartidos" .-> CONTRACTS
+  UI -. "validacion local del borrador" .-> DOMAIN
   FIXTURES["packages/test-data<br/>Fixtures canonicos"] -. "importacion manual para demo" .-> UI
   FIXTURES -. "datos de prueba" .-> TESTS["Pruebas<br/>contracts, API y engine"]
 ```
