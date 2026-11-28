@@ -29,6 +29,10 @@ pnpm analytics:500k
 pnpm analytics:benchmark
 ```
 
+## Comparativa de Equidad
+
+Con el motor compilado, ejecutar `pnpm analytics:compare` para comparar `none` y `fairness` en los fixtures canonicos. Los reportes incluyen tiempos del motor y, cuando la corrida es optimizada y factible, `score`, `totalCost` y `spread`. Ver [comandos de analytics](../scripts/README.md#analytics-offline).
+
 ## Arquitectura
 
 ```text

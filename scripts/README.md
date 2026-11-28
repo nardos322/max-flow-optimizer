@@ -6,7 +6,7 @@ Scripts de desarrollo local y automatizaciones pequenas.
 - `smoke-api.mjs`: verifica `GET /health` y corridas `tiny-feasible`, `tiny-infeasible-availability` y `medium-random-50x50` contra una API local.
 - `benchmark-api.mjs`: ejecuta warmups + corridas medidas para `medium-random-50x50` y `large-random-200x200`, y reporta p50/p95/maximo.
 - `analytics-generate.mjs`: genera un manifest reproducible de escenarios sinteticos en `data/generated`.
-- `analytics-run.mjs`: ejecuta escenarios generados contra el engine C++ y escribe JSONL en `data/analytics`.
+- `analytics-run.mjs`: ejecuta escenarios generados contra el engine C++ y escribe JSONL o Parquet en `data/analytics`.
 - `analytics-aggregate.mjs`: ejecuta el pipeline Python modular en `analytics/python/` para calcular agregados por escenario, exportar Parquet, correr quality checks, guardar historico, ejecutar queries DuckDB y generar graficos con Matplotlib.
 - `analytics-report.mjs`: genera un reporte markdown local desde los agregados, quality checks, comparacion historica y graficos.
 - `analytics-compare.mjs`: compara performance por fixture/dataset contra el engine y genera `performance-comparison` en `analytics/reports`.
@@ -46,7 +46,7 @@ pnpm run build:engine
 pnpm analytics:compare
 ```
 
-Por defecto incluye fixtures canonicos validos y hasta 10 escenarios de `data/generated/manifest.json` si existe. Para omitir generados:
+La comparativa registra `none` y `fairness` por separado para los fixtures canonicos validos, y agrega hasta 10 instancias generadas en modo `none` si existe `data/generated/manifest.json`. Escribe `performance-comparison.json` y `performance-comparison.md` en `analytics/reports`. Para omitir generados:
 
 ```bash
 ANALYTICS_COMPARE_GENERATED_LIMIT=0 pnpm analytics:compare

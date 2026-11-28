@@ -18,12 +18,15 @@ packages/test-data/
 │   ├── valid-non-contiguous-period.json
 │   ├── valid-medic-without-availability.json
 │   ├── valid-same-instance-different-order.json
+│   ├── fairness-balanced-choice.json
 │   ├── medium-random-50x50.json
 │   └── large-random-200x200.json
 └── expected/
     ├── *.response.json
     └── *.error.json
 ```
+
+Para probar Equidad desde la web, importar [input/fairness-balanced-choice.json](input/fairness-balanced-choice.json). [expected/fairness-balanced-choice.response.json](expected/fairness-balanced-choice.response.json) es la salida esperada. Ambos archivos estan registrados en [fixtures.manifest.json](fixtures.manifest.json).
 
 ## Convenciones
 - Inputs en `kebab-case`.

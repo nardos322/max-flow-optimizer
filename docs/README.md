@@ -65,6 +65,7 @@ docs/
 - `40-quality/CI.md`: quality gates de CI.
 - `40-quality/NonFunctionalLimits.md`: limites operativos y SLO.
 - `40-quality/BenchmarkProtocol.md`: procedimiento reproducible de benchmark.
+- `40-quality/BenchmarkReport.md`: resultados locales y comparativa entre Factibilidad y Equidad.
 - `40-quality/Observability.md`: logs y metricas.
 - `40-quality/WorkflowConventions.md`: ramas, commits y PR.
 - `40-quality/RiskPlaybook.md`: respuestas a riesgos tecnicos.
@@ -83,6 +84,9 @@ docs/
 - `60-analytics/EngineBreakdownFindings.md`: hallazgos de timings internos del engine para orientar optimizacion.
 
 ## Orden recomendado de lectura
+
+Para retomar P2a, empezar por la [especificacion](00-product/P2Spec.md), la [ruta de implementacion](00-product/P2ImplementationRoute.md) y el [checklist de cierre](00-product/ReleaseChecklist.md#6-smoke-docker-compose).
+
 1. `00-product/PRD.md`
 2. `10-model/Model.md`
 3. `30-api/API.md`

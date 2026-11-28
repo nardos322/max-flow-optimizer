@@ -30,6 +30,8 @@ Response:
 
 Valida y resuelve una instancia del problema. El modo por defecto resuelve factibilidad. Para solicitar equidad, enviar `"optimization": { "objective": "fairness" }`. Las respuestas factibles en ese modo incluyen metricas de optimizacion.
 
+Para probar Equidad, usar el [request del fixture](../../packages/test-data/input/fairness-balanced-choice.json). El [resultado esperado](../../packages/test-data/expected/fairness-balanced-choice.response.json) muestra la salida base. Con persistencia habilitada, la API agrega `runId` y `createdAt`.
+
 Request conceptual:
 
 ```json

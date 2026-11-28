@@ -2,7 +2,8 @@
 
 Reglas de dominio y validaciones de negocio reutilizables.
 
-## Contenido esperado
-- Invariantes (dias por periodo, unicidad de IDs, etc.).
-- Mappers y helpers de transformacion de instancia.
-- Tipos TypeScript publicados por `@maxflow/domain`.
+## Contenido
+- `validateSolveRequestDomain` valida consistencia de IDs, pertenencia de dias a periodos, referencias de disponibilidad y limites operativos.
+- `findPrimaryDomainError` devuelve el primer error de dominio de forma determinista.
+- `toApiErrorEnvelope` adapta errores al formato HTTP v1.
+- `@maxflow/domain` exporta estas funciones y los tipos de validacion. [Estrategia de validacion](../../docs/30-api/ValidationStrategy.md).

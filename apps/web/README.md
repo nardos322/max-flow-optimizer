@@ -14,6 +14,8 @@ Frontend React para construir una instancia, resolverla en modo Factibilidad o E
 
 El borrador activo vive en memoria mientras la pagina esta abierta. El historial se consulta desde la API, que guarda las corridas en SQLite cuando la persistencia esta habilitada.
 
+Para comparar Factibilidad y Equidad, pulsar `Importar JSON` y seleccionar el [fixture de entrada](../../packages/test-data/input/fairness-balanced-choice.json).
+
 ## Experiencia De Usuario
 
 ### `Periodos`

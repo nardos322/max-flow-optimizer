@@ -2,12 +2,12 @@
 
 Especificacion de la capa analitica del proyecto.
 
-Esta carpeta define una evolucion posterior al MVP: generar muchas instancias del problema, resolverlas en batch y analizar factibilidad, rendimiento del motor y comportamiento del modelo bajo distintos tamanos y densidades de disponibilidad.
+El pipeline offline ya permite generar instancias sinteticas, resolverlas en batch y analizar factibilidad y rendimiento. La [guia operativa](../../analytics/README.md) describe como ejecutarlo y como comparar Factibilidad y Equidad.
 
 ## Documentos
 
 - `AnalyticsSpec.md`: objetivo, alcance, arquitectura, datasets, metricas y ruta de implementacion.
-- `AnalyticsPipelineContract.md`: contrato operativo canonico del pipeline `generate -> run -> aggregate -> report`, comandos, variables, outputs, metricas y criterios de optimizacion.
+- `AnalyticsPipelineContract.md`: contrato operativo del pipeline, comandos, variables, outputs, metricas y criterios de optimizacion.
 - `AnalyticsImplementationRoute.md`: tareas ejecutables para implementar la primera entrega analytics.
 - `BigDataPipelinePlan.md`: plan posterior para escalar analytics a cientos de miles o millones de instancias.
 - `PipelineOptimizationPlan.md`: plan incremental para bajar tiempos de corridas masivas y medir configuraciones por maquina.

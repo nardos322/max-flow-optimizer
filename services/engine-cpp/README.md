@@ -100,11 +100,11 @@ maxflow_engine
 Modos soportados:
 
 ```bash
-maxflow_engine --input path/to/input.json
+maxflow_engine --input path/to/wrapper.json
 maxflow_engine --stdin
 ```
 
-La API usa `--stdin` y envia un wrapper interno:
+Ambos modos reciben un wrapper con `requestId` e `input`. La API lo envia con `--stdin`:
 
 ```json
 {
@@ -121,6 +121,15 @@ La API usa `--stdin` y envia un wrapper interno:
 ```
 
 `input` corresponde al contrato publico ya validado por la API y por `packages/domain`.
+
+Para ejecutar el fixture de Equidad desde la raiz del repositorio con el motor compilado:
+
+```bash
+node -e 'const input = require("./packages/test-data/input/fairness-balanced-choice.json"); console.log(JSON.stringify({ requestId: "demo-equidad", input }));' \
+  | services/engine-cpp/build/maxflow_engine --stdin
+```
+
+El modo batch acepta wrappers JSONL con `--stdin --batch-jsonl`. El pipeline sintetico usa `--stdin --analytics-jsonl` con payloads compactos descritos en la [guia de analytics](../../analytics/README.md).
 
 ## Salida
 

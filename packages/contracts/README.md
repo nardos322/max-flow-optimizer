@@ -2,13 +2,13 @@
 
 Contratos HTTP publicos (`v1`) consumidos por frontend, API y tests.
 
-## Contenido esperado
-- Schemas Zod como fuente primaria del contrato estructural.
-- Tipos TypeScript derivados y alineados al contrato v1.
-- OpenAPI/JSON Schema como artefactos derivados o documentacion formal si se publican.
-- Ejemplos de request/response canonicamente validos.
+## Contenido
+- [Schemas Zod](src/v1/schemas.ts) como fuente primaria del contrato estructural y de los tipos TypeScript.
+- [OpenAPI v1](v1/openapi.yaml) y [JSON Schema](v1/schemas) como descripcion formal del contrato HTTP.
+- Requests y responses de resolucion, incluida la optimizacion opcional `fairness`, y contratos de healthcheck, historial y errores.
+- [Fixtures](../test-data/README.md) con ejemplos de entrada y salida.
 
-## Estructura objetivo v1
+## Estructura de los schemas TypeScript
 ```text
 packages/contracts/src/v1/
 ├── schemas.ts

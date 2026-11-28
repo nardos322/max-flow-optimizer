@@ -2,6 +2,8 @@
 
 Demo local para asignar dias de feriado a medicos usando modelos de flujo. El proyecto combina un motor C++ reutilizable, una API TypeScript y una UI React para cargar instancias, resolver factibilidad, optimizar por equidad, persistir corridas, consultar historial y exportar resultados.
 
+P2a (optimizacion por equidad) ya esta integrada en `main` y verificada con Docker Compose. P2b (preferencias de turno) es el ultimo bloque previsto de P2 y esta pendiente de especificacion.
+
 ## Tech Stack
 
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
@@ -26,7 +28,7 @@ En muchos equipos operativos hay que cubrir una lista de turnos, dias criticos o
 - ningun medico puede superar el limite global `C` (`maxDaysPerMedic`),
 - ningun medico puede tomar mas de un dia dentro del mismo periodo de feriados.
 
-El modo base responde una pregunta previa y mas basica: **existe una asignacion valida que cumpla todas las restricciones?** P2 agrega un segundo modo: entre las asignaciones validas, buscar una distribucion mas pareja de carga entre medicos.
+**Factibilidad** busca una asignacion que cubra todos los dias respetando las restricciones. **Equidad** usa las mismas restricciones y busca una distribucion mas pareja de la carga entre medicos.
 
 ## Propuesta De Valor
 
@@ -54,12 +56,12 @@ La API se comunica con el motor mediante JSON por `stdin/stdout`, asi que el sol
 
 ## Alcance Actual
 
-Incluido en P2:
+Disponible en `main` hasta P2a:
 
 - UI web con secciones `Periodos`, `Medicos` y `Planificador`.
 - Seccion `Historial` para consultar corridas persistidas.
 - Carga manual de periodos, dias, medicos y disponibilidad.
-- Fixtures `OK` y `KO` para demo rapida.
+- Botones `Caso factible` y `Caso infactible` e importacion de fixtures JSON.
 - Endpoint `GET /health`.
 - Endpoint `POST /v1/solve`.
 - Endpoints `GET /v1/runs` y `GET /v1/runs/:runId`.
@@ -77,11 +79,11 @@ Incluido en P2:
 - Demo reproducible con Docker Compose.
 - Tests unitarios, integracion API, smoke, benchmark local y quality gates.
 
-Fuera de alcance:
+Fuera del alcance actual:
 
 - autenticacion y multiusuario,
 - integracion con sistemas hospitalarios reales,
-- preferencias individuales editables o pesos arbitrarios de optimizacion,
+- preferencias de turno (previstas para P2b) y pesos de optimizacion personalizados,
 - optimizacion multiobjetivo completa,
 - edicion avanzada tipo calendario,
 - despliegue productivo completo.
@@ -169,15 +171,11 @@ pnpm typecheck
 
 ## Flujo De Demo
 
-1. Cargar `Fixture OK` en la UI.
-2. Revisar `Periodos` y `Medicos`.
-3. Resolver desde `Planificador`.
-4. Cambiar modo a `Equidad` y resolver una corrida optimizada.
-5. Ver `feasible=true`, asignaciones, metricas, `optimization.spread`, `loadByMedic`, `runId` y `createdAt`.
-6. Exportar JSON/CSV.
-7. Abrir `Historial`, inspeccionar la corrida y restaurarla como borrador.
-8. Cargar `Fixture KO`.
-9. Resolver y mostrar `feasible=false` con diagnostico enriquecido de infactibilidad.
+1. Pulsar `Importar JSON` y cargar el [fixture de entrada de Equidad](packages/test-data/input/fairness-balanced-choice.json).
+2. Revisar en `Periodos` las fechas a cubrir y en `Medicos` la disponibilidad por dia.
+3. En `Planificador`, resolver primero en `Factibilidad` y luego en `Equidad`. Ambos modos cubren los cuatro dias del fixture. Equidad reduce la diferencia entre la carga maxima y minima de 2 a 1.
+4. Exportar JSON o CSV y abrir la corrida de Equidad en `Historial` para revisar sus metricas. `Usar como borrador` recupera la entrada para editarla y volver a resolver.
+5. Cargar `Caso infactible` y resolver para consultar el diagnostico de dias sin cubrir.
 
 El guion completo esta en [DemoScript.md](docs/00-product/DemoScript.md).
 
@@ -187,29 +185,15 @@ El guion completo esta en [DemoScript.md](docs/00-product/DemoScript.md).
 - Smoke local: `tiny-feasible`, `tiny-infeasible-availability` y `medium-random-50x50`.
 - Benchmark local documentado en [BenchmarkReport.md](docs/40-quality/BenchmarkReport.md).
 - Objetivo v1/P1: p95 <= 1s para factibilidad en instancias de hasta 200 dias y 200 medicos en ambiente local.
-- P2 mide por separado el costo de `fairness`; en la corrida local documentada, `large-random-200x200` resolvio fairness en `678 ms` de engine.
+- P2a mide por separado el costo de `fairness`. En la corrida local documentada, el motor resolvio `large-random-200x200` con fairness en `678 ms`.
 - Salida deterministica: mismo input produce el mismo output.
 
-## Mejoras Posibles
+## Estado Y Roadmap
 
-Evolucion recomendada para v2:
-
-- Autenticacion y roles.
-- Soporte multi-hospital o multi-equipo.
-- Objetivos adicionales de optimizacion: preferencias, costos operativos o penalizaciones.
-- Batch solving para multiples escenarios.
-- Dashboard historico y analitica.
-- Integracion con calendarios o sistemas internos.
-
-## Estado Actual
-
-- P2 implementada de punta a punta a nivel codigo.
-- P1 completada: persistencia SQLite, historial, restauracion, diagnosticos enriquecidos, CSV P1, comparativa de performance y Docker Compose.
-- P2 completada: contratos de optimizacion, min-cost max-flow, API, UI de equidad, CSV P2, historial y comparativa `none` vs `fairness`.
-- Verificacion local ejecutada para P2: `pnpm test`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm analytics:compare`.
-- [Smoke P2a con Docker Compose](docs/00-product/ReleaseChecklist.md#6-smoke-docker-compose) verificado en navegador, incluida la persistencia del historial tras recrear los contenedores.
-- Release checklist documentado en [ReleaseChecklist.md](docs/00-product/ReleaseChecklist.md).
-- Backlog priorizado en [BACKLOG.md](docs/00-product/BACKLOG.md).
+- **P1 integrada.** Incluye historial en SQLite, restauracion de borradores, diagnosticos enriquecidos y Docker Compose.
+- **P2a integrada y verificada.** Incluye optimizacion por equidad y comparativa local entre `none` y `fairness`. La [prueba con Docker Compose](docs/00-product/ReleaseChecklist.md#6-smoke-docker-compose) verifico en navegador la exportacion CSV y la persistencia del historial tras recrear los contenedores.
+- **P2b por especificar.** El cierre previsto de P2 agrega preferencias de turno para elegir entre asignaciones con el mismo costo de equidad. La especificacion se define antes de implementar.
+- **Fases posteriores.** Los pesos personalizados, la resolucion por lotes desde la app, el dashboard historico, la autenticacion, los roles y el soporte multi-hospital quedan para mas adelante. Ver [backlog](docs/00-product/BACKLOG.md).
 
 ## Documentacion Clave
 

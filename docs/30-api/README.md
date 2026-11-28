@@ -3,7 +3,7 @@
 Especificaciones externas de interfaz HTTP y contratos de error.
 
 ## Contenido
-- `API.md`: endpoints y ejemplos de request/response.
+- [API.md](API.md): endpoints, optimizacion por equidad, historial y ejemplos de request/response.
 - `ErrorCatalog.md`: codigos de error y mapeo de status.
-- `OpenAPI.md`: fuente formal de contrato y versionado.
+- [OpenAPI.md](OpenAPI.md): relacion entre los schemas Zod y la descripcion formal [OpenAPI v1](../../packages/contracts/v1/openapi.yaml).
 - `ValidationStrategy.md`: separacion Zod/contracts vs reglas de dominio.

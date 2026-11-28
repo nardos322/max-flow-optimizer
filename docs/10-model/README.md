@@ -3,5 +3,5 @@
 Documentos del modelo matematico y su fundamento.
 
 ## Contenido
-- `Model.md`: formulacion de flujo maximo, correctitud y complejidad.
+- [Model.md](Model.md): formulacion de flujo maximo para factibilidad y min-cost max-flow para equidad, con su funcion de costo y metricas.
 
