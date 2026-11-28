@@ -124,6 +124,10 @@ pnpm run dev:full
 
 El último comando compila el motor y levanta la API y la web en los mismos puertos que la demo. Para los siguientes arranques usá `pnpm dev`. Si modificás el motor, volvé a ejecutar `pnpm run dev:full`. [Guía de ejecución local](docs/50-operations/LocalRunbook.md)
 
+### Scripts disponibles
+
+Ejecutá `pnpm run` desde la raíz para listar los scripts actuales. Para ver qué hace cada comando y cuándo usarlo, consultá los [scripts de desarrollo, compilación y pruebas](docs/20-architecture/WorkspaceScripts.md) y la [guía de scripts para verificar la API, medir rendimiento y ejecutar analytics](scripts/README.md).
+
 ## Pruebas y rendimiento
 
 La CI ejecuta lint, pruebas y compilación. Desde la raíz podés correr `pnpm lint`, `pnpm typecheck`, `pnpm test` y `pnpm build`. Para probar la integración con la API usá `pnpm smoke:api`.

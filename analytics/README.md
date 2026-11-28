@@ -245,7 +245,7 @@ ANALYTICS_UPDATE_LATEST_OUTPUT=false \
 pnpm analytics:timed
 ```
 
-`analytics:timed` ejecuta las mismas cuatro etapas que `pnpm analytics` y escribe `data/analytics/latest-timing.json` con `generate`, `run`, `aggregate`, `report` y `total`.
+`analytics:timed` mide cuatro etapas (la verificación se ejecuta por separado con `pnpm analytics:verify`) y escribe `data/analytics/latest-timing.json` con `generate`, `run`, `aggregate`, `report` y `total`.
 
 `analytics:run` escribe diagnosticos de rendimiento en `data/analytics/latest-run.json`:
 

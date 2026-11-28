@@ -11,18 +11,20 @@ Fijar nombres de paquetes y scripts para desarrollo consistente en todo el monor
 
 ## 3. Scripts raiz (package.json)
 - `dev`: levanta web + api en paralelo.
+- `test:engine`: compila el motor y ejecuta su suite C++ con CTest.
 - `test`: ejecuta las pruebas de los paquetes del workspace y la suite C++ con CTest.
 - `build`: build completo del monorepo.
 - `lint`: ejecuta los scripts de lint del workspace.
 - `typecheck`: chequeo de tipos TS.
 
-### Helpers operativos no canonicos
+### Arranque y compilación del motor
 - `build:engine`: configura y compila `services/engine-cpp` con CMake usando `Ninja`.
 - `dev:full`: ejecuta `build:engine` y luego `dev`.
 
 ## 4. Scripts por paquete
 ### `@maxflow/api`
 - `dev`: compila TypeScript y arranca el servidor Node.
+- `start`: arranca la API ya compilada.
 - `build`: compilar TS.
 - `test`: vitest + supertest.
 - `lint`: lint de API.
@@ -33,10 +35,11 @@ Fijar nombres de paquetes y scripts para desarrollo consistente en todo el monor
 - `test`: ejecuta las pruebas del frontend con Vitest.
 - `lint`: lint de web.
 
-### `services/engine-cpp`
-- `build`: compilacion CMake con salida en `build/`.
-- `test`: suite GoogleTest.
-- `run`: ejecucion manual del binario.
+### Contratos y dominio
+Ambos paquetes ofrecen `build`, `test`, `lint` y `typecheck`. Sus pruebas compilan el paquete y usan el runner de Node. En los cuatro paquetes TypeScript, tanto `lint` como `typecheck` ejecutan `tsc --noEmit`.
+
+### Motor C++
+Desde la raíz, usar `pnpm run build:engine` para compilar y `pnpm test:engine` para compilar y probar. [Uso del binario](../../services/engine-cpp/README.md)
 
 ## 5. Comandos operativos canonicos
 ```bash

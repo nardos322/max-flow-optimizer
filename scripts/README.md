@@ -31,6 +31,8 @@ API_BASE_URL=http://127.0.0.1:3100 pnpm benchmark:api
 ```
 
 ## Analytics offline
+
+El comando completo encadena `analytics:generate`, `analytics:run`, `analytics:aggregate`, `analytics:verify` y `analytics:report`. Para elegir un perfil se puede usar, por ejemplo, `pnpm analytics:profile small`. Los atajos son `analytics:small`, `analytics:50k`, `analytics:500k` y `analytics:benchmark`.
 Compilar engine y correr pipeline completo:
 
 ```bash
