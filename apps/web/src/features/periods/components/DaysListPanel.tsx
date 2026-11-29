@@ -5,7 +5,7 @@ import type { InstanceDraft } from '../../../types.js';
 import { Panel } from '../../../shared/ui/index.js';
 import { formatGuardDate } from '../../../lib/guardDates.js';
 
-import { DeleteActions } from './DeleteActions.js';
+import { DeleteActions } from '../../../shared/ui/DeleteActions.js';
 
 type DayListProps = {
   days: InstanceDraft['days'];

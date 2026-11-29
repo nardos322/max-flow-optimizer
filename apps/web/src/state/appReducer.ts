@@ -45,12 +45,14 @@ export function appStateReducer(state: AppState, action: AppAction): AppState {
         { ...state, availabilityReviewPeriodId: null },
         action.variant === 'infeasible' ? INFEASIBLE_FIXTURE_DRAFT : FIXTURE_DRAFT
       );
+    case 'setAvailability':
+      return resetSolveState(state, replaceDraft({ ...state.instanceDraft, availability: action.availability }));
     case 'replaceDraft':
       return resetSolveState({ ...state, availabilityReviewPeriodId: null }, replaceDraft(action.draft));
     case 'setInstanceMeta':
       return resetSolveState(state, setInstanceMeta(state.instanceDraft, action.patch));
     case 'upsertPeriod':
-      return resetSolveState(state, upsertPeriod(state.instanceDraft, action.period));
+      return resetSolveState(state, upsertPeriod(state.instanceDraft, action.period, action.previousId));
     case 'deletePeriod':
       return resetSolveState(state, deletePeriod(state.instanceDraft, action.periodId));
     case 'upsertDay':

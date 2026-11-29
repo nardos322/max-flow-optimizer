@@ -27,6 +27,16 @@ describe('draftMutations', () => {
     expect(restoredDraft.availability).toContainEqual({ medicId: 'm1', dayId: 'd1' });
   });
 
+  it('renames a period and preserves the assigned days and availability', () => {
+    const period = { ...FIXTURE_DRAFT.periods[0], id: 'Carnaval' };
+    const result = upsertPeriod(FIXTURE_DRAFT, period, 'p1');
+    expect(result.periods).toHaveLength(2);
+    expect(result.periods).toContainEqual(period);
+    expect(result.periods.some((item) => item.id === 'p1')).toBe(false);
+    expect(result.availability).toEqual(FIXTURE_DRAFT.availability);
+    expect(upsertPeriod(FIXTURE_DRAFT, { ...period, id: 'p2' }, 'p1')).toBe(FIXTURE_DRAFT);
+  });
+
   it('deletes a period with its dates and their availability', () => {
     const result = deletePeriod(FIXTURE_DRAFT, 'p1');
     expect(result.periods.map((period) => period.id)).toEqual(['p2']);

@@ -1,7 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form';
 
 import type { InstanceDraft } from '../../../types.js';
-import { Field, Panel, PrimaryButton, TextInput } from '../../../shared/ui/index.js';
+import { Field, PrimaryButton, TextInput } from '../../../shared/ui/index.js';
 import type { MedicFormValues } from '../types.js';
 
 export function MedicFormPanel({
@@ -16,27 +16,14 @@ export function MedicFormPanel({
   onSubmit: (values: MedicFormValues) => void;
 }) {
   return (
-    <Panel
-      title={editingMedic ? `Editar médico ${editingMedic.id}` : 'Nuevo médico'}
-      actions={
-        editingMedic ? (
-          <PrimaryButton tone="neutral" type="button" onClick={onCancel}>
-            Cancelar
-          </PrimaryButton>
-        ) : null
-      }
-    >
-      <form className="grid gap-4 md:grid-cols-[1fr_1.2fr_auto]" onSubmit={medicForm.handleSubmit(onSubmit)}>
-        <Field label="ID del médico" error={medicForm.formState.errors.id?.message}>
-          <TextInput placeholder="m1" disabled={Boolean(editingMedic)} {...medicForm.register('id')} />
-        </Field>
+    <form className="space-y-4" onSubmit={medicForm.handleSubmit(onSubmit)}>
         <Field label="Nombre" error={medicForm.formState.errors.name?.message}>
-          <TextInput placeholder="Ana" {...medicForm.register('name')} />
+          <TextInput placeholder="Ana" {...medicForm.register('name', { setValueAs: (value: string) => value.trim() })} />
         </Field>
-        <div className="flex items-end">
+        <div className="flex justify-end gap-2">
+          <PrimaryButton type="button" tone="neutral" onClick={onCancel}>Cancelar</PrimaryButton>
           <PrimaryButton type="submit">{editingMedic ? 'Guardar médico' : 'Crear médico'}</PrimaryButton>
         </div>
       </form>
-    </Panel>
   );
 }

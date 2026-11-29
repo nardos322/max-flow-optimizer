@@ -2,7 +2,8 @@ import { useId, type Dispatch } from 'react';
 
 import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
-import { EmptyState, PrimaryButton } from '../../../shared/ui/index.js';
+import { Badge, EmptyState } from '../../../shared/ui/index.js';
+import { DeleteActions } from '../../../shared/ui/DeleteActions.js';
 import { AvailabilityByPeriod } from './AvailabilityByPeriod.js';
 
 export function MedicAvailabilityCard({
@@ -41,28 +42,19 @@ export function MedicAvailabilityCard({
             <span aria-hidden="true" className="text-slate-500">{expanded ? '▾' : '▸'}</span>
             <span className="min-w-0 break-words">
               <span className="block text-sm font-semibold text-slate-900">
-                {medic.name} <span className="text-xs font-normal text-slate-500">({medic.id})</span>
+                {medic.name}
               </span>
-              <span className="block text-xs font-normal text-slate-600">{selectedDays.size} {availabilityLabel}</span>
             </span>
+            <span className="ml-auto"><Badge tone="draft">{selectedDays.size} {availabilityLabel}</Badge></span>
           </button>
         </h3>
-        <div className="flex flex-wrap gap-2">
-          <PrimaryButton tone="neutral" type="button" aria-label={'Editar a ' + medic.name} onClick={() => onEditMedic(medic.id)}>
-            Editar
-          </PrimaryButton>
-          <PrimaryButton
-            tone="danger"
-            type="button"
-            aria-label={'Eliminar a ' + medic.name}
-            onClick={() => {
-              if (expanded) onToggle();
-              dispatch({ type: 'deleteMedic', medicId: medic.id });
-            }}
-          >
-            Eliminar
-          </PrimaryButton>
-        </div>
+        <DeleteActions label={medic.name} action="Eliminar médico"
+          actions={[{ label: 'Editar médico', onClick: () => onEditMedic(medic.id) }]}
+          description={() => `Se eliminará a ${medic.name} del plantel. Fechas con disponibilidad registrada que se eliminarán: ${selectedDays.size}.`}
+          onDelete={() => {
+            if (expanded) onToggle();
+            dispatch({ type: 'deleteMedic', medicId: medic.id });
+          }} />
       </div>
       <div id={detailId} hidden={!expanded}>
         {expanded ? (

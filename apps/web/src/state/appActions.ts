@@ -12,9 +12,10 @@ export type AppAction =
   | { type: 'setActiveSection'; section: AppSection }
   | { type: 'reviewAvailability'; periodId: string }
   | { type: 'loadFixture'; variant?: 'feasible' | 'infeasible' }
+  | { type: 'setAvailability'; availability: InstanceDraft['availability'] }
   | { type: 'replaceDraft'; draft: InstanceDraft }
   | { type: 'setInstanceMeta'; patch: Pick<InstanceDraft, 'instanceId' | 'maxDaysPerMedic'> }
-  | { type: 'upsertPeriod'; period: InstanceDraft['periods'][number] }
+  | { type: 'upsertPeriod'; previousId?: string; period: InstanceDraft['periods'][number] }
   | { type: 'deletePeriod'; periodId: string }
   | { type: 'upsertDay'; day: InstanceDraft['days'][number]; periodId: string | null }
   | { type: 'deleteDay'; dayId: string }

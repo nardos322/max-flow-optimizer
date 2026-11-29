@@ -13,6 +13,8 @@ export function MedicsPage() {
   const { instanceDraft, availabilityReviewPeriodId } = useAppState();
   const dispatch = useAppDispatch();
   const [editingMedicId, setEditingMedicId] = useState<string | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [expandedMedicId, setExpandedMedicId] = useState<string | null>(null);
   const reviewHeadingRef = useRef<HTMLHeadingElement>(null);
 
   const editingMedic = useMemo(
@@ -28,17 +30,20 @@ export function MedicsPage() {
     }
   });
 
-  useEffect(() => {
-    if (!editingMedic) {
-      medicForm.reset({ id: '', name: '' });
-      return;
+  function openMedic(id: string | null) {
+    const medic = instanceDraft.medics.find((item) => item.id === id);
+    setEditingMedicId(id);
+    if (medic) {
+      medicForm.reset(medic);
+    } else {
+      const used = new Set([...instanceDraft.medics.map((item) => item.id), ...instanceDraft.availability.map((pair) => pair.medicId)]);
+      let number = 1;
+      while (used.has(`m${number}`)) number++;
+      medicForm.reset({ id: `m${number}`, name: '' });
     }
-
-    medicForm.reset({
-      id: editingMedic.id,
-      name: editingMedic.name
-    });
-  }, [editingMedic, medicForm]);
+    dialog.current?.showModal();
+    medicForm.setFocus('name');
+  }
 
   const availabilityByMedic = useMemo(() => {
     const availability = new Map(instanceDraft.medics.map((medic) => [medic.id, new Set<string>()]));
@@ -55,6 +60,7 @@ export function MedicsPage() {
   return (
     <PageSection
       title="Médicos"
+      actions={<PrimaryButton type="button" onClick={() => openMedic(null)}>Nuevo médico</PrimaryButton>}
       description="Gestiona el plantel y revisa la disponibilidad de cada médico."
     >
       {availabilityReviewPeriodId ? (
@@ -71,29 +77,26 @@ export function MedicsPage() {
         </section>
       ) : null}
 
-      <MedicFormPanel
-        editingMedic={editingMedic}
-        medicForm={medicForm}
-        onCancel={() => {
-          setEditingMedicId(null);
-          medicForm.reset({ id: '', name: '' });
-        }}
-        onSubmit={(values) => {
-          dispatch({
-            type: 'upsertMedic',
-            medic: values
-          });
-          setEditingMedicId(null);
-          medicForm.reset({ id: '', name: '' });
-        }}
-      />
+      <dialog ref={dialog} aria-labelledby="medic-editor-title"
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-lg p-5 shadow-panel backdrop:bg-slate-900/50">
+        <h3 id="medic-editor-title" className="mb-4 text-lg font-semibold">{editingMedic ? 'Editar médico' : 'Nuevo médico'}</h3>
+        <MedicFormPanel editingMedic={editingMedic} medicForm={medicForm}
+          onCancel={() => dialog.current?.close()}
+          onSubmit={(medic) => {
+            dispatch({ type: 'upsertMedic', medic });
+            setExpandedMedicId(medic.id);
+            dialog.current?.close();
+          }} />
+      </dialog>
 
       <MedicsList
         availabilityByMedic={availabilityByMedic}
         dispatch={dispatch}
         instanceDraft={instanceDraft}
         reviewPeriodId={availabilityReviewPeriodId}
-        onEditMedic={setEditingMedicId}
+        expandedMedicId={expandedMedicId}
+        onToggleMedic={(id) => setExpandedMedicId(expandedMedicId === id ? null : id)}
+        onEditMedic={openMedic}
       />
     </PageSection>
   );

@@ -24,14 +24,14 @@ export function PeriodFormPanel({
 }) {
   return (
     <form id="calendar-editor" className="space-y-4" onSubmit={periodForm.handleSubmit(onSubmit)}>
-      <Field label="ID del período" error={periodForm.formState.errors.id?.message}>
+      <Field label="Nombre del período" error={periodForm.formState.errors.id?.message}>
         <TextInput
           placeholder="invierno"
-          disabled={Boolean(editingPeriod)}
           {...periodForm.register('id', {
             setValueAs: (value: string) => value.trim(),
-            required: 'Ingresá el ID del período.',
-            validate: (id) => Boolean(editingPeriod) || !instanceDraft.periods.some((period) => period.id === id) || 'Ya existe un período con ese ID.'
+            required: 'Ingresá el nombre del período.',
+            maxLength: { value: 128, message: 'El nombre admite hasta 128 caracteres.' },
+            validate: (id) => id === editingPeriod?.id || !instanceDraft.periods.some((period) => period.id === id) || 'Ya existe un período con ese nombre.'
           })}
         />
       </Field>

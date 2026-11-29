@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
-import { PrimaryButton } from '../../../shared/ui/index.js';
+import { PrimaryButton } from './index.js';
 
 type DeleteActionsProps = {
   label: string;

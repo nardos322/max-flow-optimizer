@@ -1,4 +1,4 @@
-import { useState, type Dispatch } from 'react';
+import type { Dispatch } from 'react';
 
 import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
@@ -10,16 +10,18 @@ export function MedicsList({
   dispatch,
   instanceDraft,
   reviewPeriodId,
+  expandedMedicId,
+  onToggleMedic,
   onEditMedic
 }: {
   availabilityByMedic: Map<string, Set<string>>;
   dispatch: Dispatch<AppAction>;
   instanceDraft: InstanceDraft;
   reviewPeriodId: string | null;
+  expandedMedicId: string | null;
+  onToggleMedic: (id: string) => void;
   onEditMedic: (medicId: string) => void;
 }) {
-  const [expandedMedicId, setExpandedMedicId] = useState<string | null>(null);
-
   if (instanceDraft.medics.length === 0) {
     return <EmptyState title="Sin médicos" message="Crea el primer médico para cargar disponibilidad y resolver la instancia." />;
   }
@@ -35,7 +37,7 @@ export function MedicsList({
           selectedDays={availabilityByMedic.get(medic.id) ?? new Set<string>()}
           reviewPeriodId={reviewPeriodId}
           expanded={expandedMedicId === medic.id}
-          onToggle={() => setExpandedMedicId((currentId) => currentId === medic.id ? null : medic.id)}
+          onToggle={() => onToggleMedic(medic.id)}
           onEditMedic={onEditMedic}
         />
       ))}

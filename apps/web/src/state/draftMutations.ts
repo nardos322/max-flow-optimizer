@@ -17,11 +17,15 @@ export function setInstanceMeta(
 
 export function upsertPeriod(
   instanceDraft: InstanceDraft,
-  period: InstanceDraft['periods'][number]
+  period: InstanceDraft['periods'][number],
+  previousId = period.id
 ): InstanceDraft {
+  const periods = instanceDraft.periods;
+  if (previousId !== period.id && periods.some((item) => item.id === period.id)) return instanceDraft;
+  const existing = previousId === period.id ? periods : periods.filter((item) => item.id !== previousId);
   return replaceDraft({
     ...instanceDraft,
-    periods: assignDaysToPeriod(instanceDraft.periods, period)
+    periods: assignDaysToPeriod(existing, period)
   });
 }
 

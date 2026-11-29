@@ -63,7 +63,7 @@ export function PeriodsPage() {
   }
 
   function savePeriod({ id }: PeriodFormValues) {
-    dispatch({ type: 'upsertPeriod', period: { id, dayIds: selectedDays } });
+    dispatch({ type: 'upsertPeriod', previousId: editingPeriod?.id, period: { id, dayIds: selectedDays } });
     setNotice(editingPeriod ? { message: 'Cambios del período guardados.' } : { message: `Período ${id} creado.`, periodId: id });
     dialog.current?.close();
   }
@@ -119,7 +119,7 @@ export function PeriodsPage() {
     <PageSection title="Periodos" description="Consultá las guardias por bloque y organizá las fechas que necesitás cubrir."
       actions={<>
         <PrimaryButton type="button" onClick={() => openPeriod(null)}>Nuevo período</PrimaryButton>
-        <PrimaryButton type="button" tone="neutral" disabled={!periods.length} onClick={() => openDay(null)}>Nueva fecha</PrimaryButton>
+        <PrimaryButton type="button" tone="secondary" disabled={!periods.length} onClick={() => openDay(null)}>Nueva fecha</PrimaryButton>
       </>}
     >
       {notice && (!notice.periodId || periods.some((period) => period.id === notice.periodId)) && (
