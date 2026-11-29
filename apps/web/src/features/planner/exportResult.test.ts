@@ -101,6 +101,12 @@ describe('planner result helpers', () => {
       medics: FIXTURE_DRAFT.medics.map((medic) => (medic.id === 'm1' ? { ...medic, name: 'Changed' } : medic))
     };
 
+    const draftWithCarriageReturn = {
+      ...run.input,
+      medics: run.input.medics.map((medic) => ({ ...medic, name: 'Ana\rMaría' }))
+    };
+    expect(buildCsvContent(draftWithCarriageReturn, run.response)).toContain(',"Ana\rMaría",');
+
     expect(buildRunCsvContent(run)).toBe(
       [
         'runId,createdAt,instanceId,status,dayId,date,periodId,medicId,medicName,requiredFlow,maxFlow,runtimeMs,optimizationObjective,optimizationScore,optimizationTotalCost,medicAssignedDays,loadSpread',

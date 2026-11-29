@@ -65,7 +65,7 @@ const CSV_HEADER = [
 
 function escapeCsv(value: string | number): string {
   const serializedValue = String(value);
-  if (serializedValue.includes(',') || serializedValue.includes('"') || serializedValue.includes('\n')) {
+  if (/[,"\r\n]/.test(serializedValue)) {
     return `"${serializedValue.split('"').join('""')}"`;
   }
 

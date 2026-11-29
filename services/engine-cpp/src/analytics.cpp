@@ -4,7 +4,6 @@
 #include <chrono>
 #include <cstdint>
 #include <iomanip>
-#include <iterator>
 #include <numeric>
 #include <sstream>
 #include <string_view>
@@ -57,21 +56,15 @@ class Prng {
   std::uint32_t state_;
 };
 
-std::string FormatDate2026(int day_offset) {
-  constexpr int kMonthDays[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
-  int month_index = 0;
-  int day_of_month = day_offset + 1;
-  while (month_index < static_cast<int>(std::size(kMonthDays)) && day_of_month > kMonthDays[month_index]) {
-    day_of_month -= kMonthDays[month_index];
-    month_index += 1;
-  }
-  if (month_index >= static_cast<int>(std::size(kMonthDays))) {
-    ThrowInvalidInput("Analytics generated day offset is outside supported 2026 range.");
-  }
+constexpr auto kAnalyticsYear = std::chrono::year{2026};
+constexpr std::chrono::sys_days kFirstDay{kAnalyticsYear / std::chrono::January / 1};
+constexpr std::chrono::sys_days kLastDay{kAnalyticsYear / std::chrono::December / 31};
 
+std::string FormatDate2026(int day_offset) {
+  const std::chrono::year_month_day date{kFirstDay + std::chrono::days{day_offset}};
   std::ostringstream output;
-  output << "2026-" << std::setw(2) << std::setfill('0') << (month_index + 1) << "-" << std::setw(2)
-         << std::setfill('0') << day_of_month;
+  output << static_cast<int>(date.year()) << '-' << std::setfill('0') << std::setw(2)
+         << static_cast<unsigned>(date.month()) << '-' << std::setw(2) << static_cast<unsigned>(date.day());
   return output.str();
 }
 
@@ -235,7 +228,7 @@ void ValidateSyntheticProfile(const SyntheticProfile& profile) {
   if (profile.days_count <= 0 || profile.medics_count <= 0 || profile.periods_count <= 0) {
     ThrowInvalidInput("Analytics counts must be positive.");
   }
-  if (profile.days_count > 366) {
+  if (profile.days_count > (kLastDay - kFirstDay).count() + 1) {
     ThrowInvalidInput("Analytics daysCount cannot exceed the supported 2026 calendar range.");
   }
   if (profile.availability_density < 0.0 || profile.availability_density > 1.0) {
