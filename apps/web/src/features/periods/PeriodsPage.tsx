@@ -12,7 +12,7 @@ import { PeriodsListPanel } from './components/PeriodsListPanel.js';
 import { compareGuardDates } from './periodCalendar.js';
 import { dayFormSchema, type DayFormValues, type PeriodFormValues } from './types.js';
 
-type Editor = { kind: 'period' | 'day'; id: string | null };
+type Editor = { kind: 'period' | 'day'; id: string | null; fixedPeriodId?: string };
 
 export function PeriodsPage() {
   const { instanceDraft } = useAppState();
@@ -50,15 +50,14 @@ export function PeriodsPage() {
     setEditor({ kind: 'period', id });
   }
 
-  function openDay(id: string | null, periodId = periods[0]?.id ?? '') {
+  function openDay(id: string | null, fixedPeriodId?: string) {
     setNotice((previous) => previous?.savedDay ? null : previous);
     const day = days.find((item) => item.id === id);
     dayForm.reset({
-      id: day?.id ?? '',
       date: day?.date ?? '',
-      periodId: day ? getPeriodIdForDay(periods, day.id) ?? '' : periodId
+      periodId: day ? getPeriodIdForDay(periods, day.id) ?? '' : fixedPeriodId ?? periods[0]?.id ?? ''
     });
-    setEditor({ kind: 'day', id });
+    setEditor({ kind: 'day', id, fixedPeriodId });
   }
 
   function savePeriod({ id }: PeriodFormValues) {
@@ -67,19 +66,27 @@ export function PeriodsPage() {
     dialog.current?.close();
   }
 
-  function saveDay({ id, date, periodId }: DayFormValues) {
-    if (!editingDay && days.some((day) => day.id === id)) {
-      dayForm.setError('id', { message: 'Ya existe una fecha con ese ID.' }, { shouldFocus: true });
+  function saveDay({ date, periodId }: DayFormValues) {
+    const duplicate = days.find((day) => day.date === date && day.id !== editingDay?.id);
+    if (duplicate) {
+      const owner = getPeriodIdForDay(periods, duplicate.id);
+      const message = owner ? `Esta fecha ya pertenece al período ${owner}.` : 'Esta fecha ya está cargada.';
+      dayForm.setError('date', { message }, { shouldFocus: true });
       return;
     }
+    let id = editingDay?.id ?? date;
+    if (!editingDay) {
+      const used = new Set([...days.map((day) => day.id), ...assigned, ...instanceDraft.availability.map((pair) => pair.dayId)]);
+      for (let suffix = 2; used.has(id); suffix++) id = `${date}-${suffix}`;
+    }
     dispatch({ type: 'upsertDay', day: { id, date }, periodId });
-    setNotice({ message: `Fecha ${id} ${editingDay ? 'actualizada' : 'creada'} en ${periodId}.`, savedDay: { id, periodId } });
+    setNotice({ message: `Fecha ${date} ${editingDay ? 'actualizada' : 'creada'} en ${periodId}.`, savedDay: { id, periodId } });
     dialog.current?.close();
   }
 
   const isPeriod = editor?.kind === 'period';
   const action = isPeriod ? 'período' : 'fecha';
-  const title = editor?.id ? `Editar ${action} ${editor.id}` : isPeriod ? 'Nuevo período' : 'Nueva fecha';
+  const title = editor?.id ? `Editar ${action} ${editingDay?.date ?? editor.id}` : isPeriod ? 'Nuevo período' : editor?.fixedPeriodId ? `Agregar fecha a ${editor.fixedPeriodId}` : 'Nueva fecha';
 
   return (
     <PageSection title="Periodos" description="Consultá las guardias por bloque y organizá las fechas que necesitás cubrir."
@@ -107,7 +114,7 @@ export function PeriodsPage() {
                 editingPeriod={editingPeriod} instanceDraft={instanceDraft} periodForm={periodForm}
                 selectedDayIds={selectedDays} onSelectedDayIdsChange={setSelectedDays} onSubmit={savePeriod} />
             ) : (
-              <DayFormPanel dayForm={dayForm} editingDay={editingDay} instanceDraft={instanceDraft} onSubmit={saveDay} />
+              <DayFormPanel dayForm={dayForm} fixedPeriodId={editor.fixedPeriodId} instanceDraft={instanceDraft} onSubmit={saveDay} />
             )}
           </div>
           <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-white p-4">
