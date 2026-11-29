@@ -1,3 +1,4 @@
+import { formatGuardDate } from '../../../lib/guardDates.js';
 import type { UseFormReturn } from 'react-hook-form';
 
 import type { InstanceDraft } from '../../../types.js';
@@ -77,10 +78,7 @@ function AssignableDays({
             key={day.id}
             className="flex min-h-12 items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-sm"
           >
-            <span>
-              <span className="block font-medium text-slate-900">{day.id}</span>
-              <span className="block text-slate-500">{day.date}</span>
-            </span>
+            <time dateTime={day.date} className="font-medium text-slate-900">{formatGuardDate(day.date, true)}</time>
             <input
               type="checkbox"
               value={day.id}

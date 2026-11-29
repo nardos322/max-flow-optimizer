@@ -29,17 +29,14 @@ export function DayRows({ days, availability, dispatch, onEditDay }: DayListProp
         const label = formatGuardDate(date);
         return (
           <li key={id} id={`calendar-day-${id}`} tabIndex={-1} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <div className="min-w-0 break-words text-sm">
-              <time dateTime={date} className="font-medium text-slate-900">{label}</time>
-              {id !== date ? <span className="ml-2 text-xs text-slate-600">ID: {id}</span> : null}
-            </div>
-            <DeleteActions label={`la fecha ${label} (${id})`} action="Eliminar fecha"
+            <time dateTime={date} className="min-w-0 break-words text-sm font-medium text-slate-900">{label}</time>
+            <DeleteActions label={`la fecha ${label}`} action="Eliminar fecha"
               actions={[{ label: 'Editar fecha', onClick: () => onEditDay(id) }]}
               description={() => {
                 const count = new Set(availability.filter((pair) => pair.dayId === id).map((pair) => pair.medicId)).size;
                 const impact = count === 0 ? 'No hay disponibilidad médica registrada para ese día.'
                   : `También se eliminará la disponibilidad de ${count} ${count === 1 ? 'médico' : 'médicos'}.`;
-                return `Se eliminará la fecha ${date} (ID: ${id}). ${impact}`;
+                return `Se eliminará la fecha ${date}. ${impact}`;
               }}
               onDelete={() => dispatch({ type: 'deleteDay', dayId: id })} />
           </li>

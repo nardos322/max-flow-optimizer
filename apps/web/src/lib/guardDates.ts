@@ -14,8 +14,9 @@ export function compareGuardDates(left: GuardDate, right: GuardDate): number {
   return left.date.localeCompare(right.date) || left.id.localeCompare(right.id);
 }
 
-export function formatGuardDate(date: string): string {
-  return dayFormatter.format(new Date(date + 'T00:00:00Z'));
+export function formatGuardDate(date: string, includeYear = false): string {
+  const formatter = includeYear ? fullDateFormatter : dayFormatter;
+  return formatter.format(new Date(date + 'T00:00:00Z'));
 }
 
 export function summarizeGuardDates(dates: GuardDate[]): string {

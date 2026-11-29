@@ -75,7 +75,7 @@ export function PeriodsListPanel({
                     <DayRows availability={instanceDraft.availability} days={dates} dispatch={dispatch} onEditDay={onEditDay} />
                   </div>}
                 </details>
-                <div className="absolute right-1 top-1 supports-[top:anchor(center)]:[position-anchor:--period-count] supports-[top:anchor(center)]:[top:anchor(center)] supports-[top:anchor(center)]:-translate-y-1/2">
+                <div className="absolute right-1 top-1 has-[button[aria-expanded=true]]:z-20 supports-[top:anchor(center)]:[position-anchor:--period-count] supports-[top:anchor(center)]:[top:anchor(center)] supports-[top:anchor(center)]:-translate-y-1/2">
                   <DeleteActions label={`el período ${label}`} action="Eliminar período"
                     actions={[
                       { label: period.dayIds.length ? 'Agregar fecha' : 'Agregar primera fecha', onClick: () => onAddDay(period.id) },
