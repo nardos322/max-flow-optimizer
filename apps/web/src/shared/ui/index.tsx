@@ -99,7 +99,7 @@ export function PrimaryButton({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'primary' | 'secondary' | 'neutral' | 'danger' }) {
   const tones = {
     primary: 'bg-cyan-600 text-white hover:bg-cyan-700 disabled:bg-cyan-300',
-    secondary: 'border border-slate-400 bg-slate-200 text-slate-900 enabled:hover:bg-slate-300 focus-visible:outline-cyan-700 disabled:border-slate-300 disabled:bg-slate-100 disabled:text-slate-500',
+    secondary: 'border border-slate-300 bg-slate-100 text-slate-800 enabled:hover:bg-slate-200 focus-visible:outline-cyan-700 disabled:border-slate-200 disabled:bg-slate-50 disabled:text-slate-500',
     neutral: 'bg-slate-100 text-slate-900 hover:bg-slate-200 disabled:bg-slate-100',
     danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-300'
   };
