@@ -26,9 +26,16 @@ export function upsertPeriod(
 }
 
 export function deletePeriod(instanceDraft: InstanceDraft, periodId: string): InstanceDraft {
+  const remaining = instanceDraft.periods.filter((period) => period.id !== periodId);
+  const removedDays = new Set(instanceDraft.periods.find((period) => period.id === periodId)?.dayIds);
+  for (const period of remaining) {
+    for (const id of period.dayIds) removedDays.delete(id);
+  }
   return replaceDraft({
     ...instanceDraft,
-    periods: instanceDraft.periods.filter((period) => period.id !== periodId)
+    periods: remaining,
+    days: instanceDraft.days.filter((day) => !removedDays.has(day.id)),
+    availability: instanceDraft.availability.filter((pair) => !removedDays.has(pair.dayId))
   });
 }
 

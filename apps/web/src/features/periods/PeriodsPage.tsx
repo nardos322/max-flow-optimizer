@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { DEFAULT_DOMAIN_LIMITS } from '@maxflow/domain';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { getPeriodIdForDay } from '../draft/index.js';
@@ -54,6 +55,7 @@ export function PeriodsPage() {
     setNotice((previous) => previous?.savedDay ? null : previous);
     const day = days.find((item) => item.id === id);
     dayForm.reset({
+      endDate: '',
       date: day?.date ?? '',
       periodId: day ? getPeriodIdForDay(periods, day.id) ?? '' : fixedPeriodId ?? periods[0]?.id ?? ''
     });
@@ -66,21 +68,46 @@ export function PeriodsPage() {
     dialog.current?.close();
   }
 
-  function saveDay({ date, periodId }: DayFormValues) {
-    const duplicate = days.find((day) => day.date === date && day.id !== editingDay?.id);
+  function saveDay({ date, endDate, periodId }: DayFormValues) {
+    const last = endDate || date;
+    const duplicate = days.find((day) => day.date >= date && day.date <= last && day.id !== editingDay?.id);
     if (duplicate) {
       const owner = getPeriodIdForDay(periods, duplicate.id);
-      const message = owner ? `Esta fecha ya pertenece al período ${owner}.` : 'Esta fecha ya está cargada.';
+      const message = owner ? `La fecha ${duplicate.date} ya pertenece al período ${owner}.` : `La fecha ${duplicate.date} ya está cargada.`;
       dayForm.setError('date', { message }, { shouldFocus: true });
       return;
     }
-    let id = editingDay?.id ?? date;
-    if (!editingDay) {
+
+    let firstId = editingDay?.id ?? date;
+    let message = `Fecha ${date} actualizada en ${periodId}.`;
+    if (editingDay) {
+      dispatch({ type: 'upsertDay', day: { id: firstId, date }, periodId });
+    } else {
+      const dayMs = 86_400_000;
+      const start = Date.parse(date);
+      const count = (Date.parse(last) - start) / dayMs + 1;
+      if (days.length + count > DEFAULT_DOMAIN_LIMITS.maxDays) {
+        dayForm.setError('endDate', { message: `El borrador admite hasta ${DEFAULT_DOMAIN_LIMITS.maxDays} fechas.` });
+        return;
+      }
       const used = new Set([...days.map((day) => day.id), ...assigned, ...instanceDraft.availability.map((pair) => pair.dayId)]);
-      for (let suffix = 2; used.has(id); suffix++) id = `${date}-${suffix}`;
+      const additions = Array.from({ length: count }, (_, index) => {
+        const value = new Date(start + index * dayMs).toISOString().slice(0, 10);
+        let id = value;
+        for (let suffix = 2; used.has(id); suffix++) id = `${value}-${suffix}`;
+        used.add(id);
+        return { id, date: value };
+      });
+      dispatch({ type: 'replaceDraft', draft: {
+        ...instanceDraft,
+        days: [...days, ...additions],
+        periods: periods.map((period) => period.id === periodId
+          ? { ...period, dayIds: [...period.dayIds, ...additions.map((day) => day.id)] } : period)
+      } });
+      firstId = additions[0].id;
+      message = count === 1 ? `Fecha ${date} creada en ${periodId}.` : `${count} fechas agregadas a ${periodId}.`;
     }
-    dispatch({ type: 'upsertDay', day: { id, date }, periodId });
-    setNotice({ message: `Fecha ${date} ${editingDay ? 'actualizada' : 'creada'} en ${periodId}.`, savedDay: { id, periodId } });
+    setNotice({ message, savedDay: { id: firstId, periodId } });
     dialog.current?.close();
   }
 
@@ -114,13 +141,13 @@ export function PeriodsPage() {
                 editingPeriod={editingPeriod} instanceDraft={instanceDraft} periodForm={periodForm}
                 selectedDayIds={selectedDays} onSelectedDayIdsChange={setSelectedDays} onSubmit={savePeriod} />
             ) : (
-              <DayFormPanel dayForm={dayForm} fixedPeriodId={editor.fixedPeriodId} instanceDraft={instanceDraft} onSubmit={saveDay} />
+              <DayFormPanel editing={Boolean(editingDay)} dayForm={dayForm} fixedPeriodId={editor.fixedPeriodId} instanceDraft={instanceDraft} onSubmit={saveDay} />
             )}
           </div>
           <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-white p-4">
             <PrimaryButton type="button" tone="neutral" onClick={() => dialog.current?.close()}>Cancelar</PrimaryButton>
             <PrimaryButton type="submit" form="calendar-editor" disabled={!isPeriod && !periods.length}>
-              {editor.id ? 'Guardar' : 'Crear'} {action}
+              {editor.id ? 'Guardar' : 'Crear'} {!isPeriod && dayForm.watch('endDate') ? 'fechas' : action}
             </PrimaryButton>
           </div>
         </dialog>

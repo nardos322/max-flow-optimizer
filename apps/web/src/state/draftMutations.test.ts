@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FIXTURE_DRAFT } from '../lib/fixture.js';
-import { deleteMedic, toggleAvailability, upsertDay, upsertPeriod } from './draftMutations.js';
+import { deletePeriod, deleteMedic, toggleAvailability, upsertDay, upsertPeriod } from './draftMutations.js';
 
 describe('draftMutations', () => {
   it('moves a day to a single period when upserting a day', () => {
@@ -25,6 +25,13 @@ describe('draftMutations', () => {
     expect(removedDraft.availability).not.toContainEqual({ medicId: 'm1', dayId: 'd1' });
     expect(removedDraft.availability).toContainEqual({ medicId: 'm2', dayId: 'd2' });
     expect(restoredDraft.availability).toContainEqual({ medicId: 'm1', dayId: 'd1' });
+  });
+
+  it('deletes a period with its dates and their availability', () => {
+    const result = deletePeriod(FIXTURE_DRAFT, 'p1');
+    expect(result.periods.map((period) => period.id)).toEqual(['p2']);
+    expect(result.days.map((day) => day.id)).toEqual(['d3']);
+    expect(result.availability).toEqual([{ medicId: 'm1', dayId: 'd3' }]);
   });
 
   it('deletes medic availability when deleting a medic', () => {

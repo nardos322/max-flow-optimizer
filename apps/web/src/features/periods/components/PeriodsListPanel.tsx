@@ -54,9 +54,9 @@ export function PeriodsListPanel({
             }
 
             return (
-              <li key={period.id} className="relative">
+              <li key={period.id} className="relative [anchor-scope:--period-count]">
                 <details id={`calendar-period-${period.id}`} className="group rounded-lg border border-slate-200">
-                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg py-3 pl-3 pr-14 hover:bg-slate-50 focus-visible:outline-cyan-700">
+                  <summary className="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg py-3 pl-3 pr-14 hover:bg-slate-50 focus-visible:outline-cyan-700">
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span aria-hidden="true" className="text-slate-500 transition-transform group-open:rotate-90">▸</span>
                       <span className="min-w-0 break-words">
@@ -64,9 +64,9 @@ export function PeriodsListPanel({
                         {dates.length > 0 && <span className="block text-sm text-slate-600">{summarizeGuardDates(dates)}</span>}
                       </span>
                     </span>
-                    <Badge tone={missingIds.length ? 'infeasible' : 'draft'}>
-                      {status}
-                    </Badge>
+                    <span className="inline-flex [anchor-name:--period-count]">
+                      <Badge tone={missingIds.length ? 'infeasible' : 'draft'}>{status}</Badge>
+                    </span>
                   </summary>
                   {(dates.length > 0 || missingIds.length > 0) && <div className="border-t border-slate-200 px-3 py-3">
                     {missingIds.length > 0 ? (
@@ -75,14 +75,19 @@ export function PeriodsListPanel({
                     <DayRows availability={instanceDraft.availability} days={dates} dispatch={dispatch} onEditDay={onEditDay} />
                   </div>}
                 </details>
-                <div className="absolute right-1 top-1">
+                <div className="absolute right-1 top-1 supports-[top:anchor(center)]:[position-anchor:--period-count] supports-[top:anchor(center)]:[top:anchor(center)] supports-[top:anchor(center)]:-translate-y-1/2">
                   <DeleteActions label={`el período ${label}`} action="Eliminar período"
                     actions={[
                       { label: period.dayIds.length ? 'Agregar fecha' : 'Agregar primera fecha', onClick: () => onAddDay(period.id) },
                       { label: 'Editar período', onClick: () => onEditPeriod(period.id) }
                     ]}
-                    disabledReason={period.dayIds.length ? 'Primero mové o eliminá las fechas del bloque.' : undefined}
-                    description={() => `Se eliminará el período vacío «${label}» (ID: ${period.id}).`}
+                    description={() => {
+                      if (!period.dayIds.length) return `Se eliminará el período vacío «${label}».`;
+                      const shared = new Set(instanceDraft.periods.filter((item) => item.id !== period.id).flatMap((item) => item.dayIds));
+                      const count = dates.filter((day) => !shared.has(day.id)).length;
+                      const impact = count === 1 ? '1 fecha y su disponibilidad médica' : `${count} fechas y su disponibilidad médica`;
+                      return count ? `Se eliminará el período «${label}». También se eliminarán ${impact}.` : `Se eliminará el período «${label}».`;
+                    }}
                     onDelete={() => dispatch({ type: 'deletePeriod', periodId: period.id })} />
                 </div>
               </li>
