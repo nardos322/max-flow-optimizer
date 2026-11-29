@@ -4,13 +4,14 @@ import { PrimaryButton } from '../../../shared/ui/index.js';
 
 type DeleteActionsProps = {
   label: string;
+  actions?: { label: string; onClick: () => void }[];
   action: string;
   description: () => string;
   disabledReason?: string;
   onDelete: () => void;
 };
 
-export function DeleteActions({ label, action, description, disabledReason, onDelete }: DeleteActionsProps) {
+export function DeleteActions({ label, actions, action, description, disabledReason, onDelete }: DeleteActionsProps) {
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const container = useRef<HTMLDivElement>(null);
@@ -44,6 +45,14 @@ export function DeleteActions({ label, action, description, disabledReason, onDe
         onClick={() => setOpen(!open)}>⋯</button>
       {open && (
         <div className="absolute right-0 z-10 w-52 rounded-lg border bg-white p-2 shadow-lg">
+          {actions?.map((item) => (
+            <button key={item.label} type="button" className="w-full rounded px-3 py-2 text-left text-sm hover:bg-slate-100"
+              onClick={() => {
+                trigger.current?.focus();
+                setOpen(false);
+                item.onClick();
+              }}>{item.label}</button>
+          ))}
           <button type="button" disabled={Boolean(disabledReason)}
             className="w-full rounded px-3 py-2 text-left text-sm text-red-700 hover:bg-red-50 disabled:text-slate-500"
             onClick={() => {

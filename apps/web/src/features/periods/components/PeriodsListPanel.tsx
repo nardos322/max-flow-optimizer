@@ -2,7 +2,7 @@ import type { Dispatch } from 'react';
 
 import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
-import { Badge, EmptyState, Panel, PrimaryButton } from '../../../shared/ui/index.js';
+import { Badge, EmptyState, Panel } from '../../../shared/ui/index.js';
 import { compareGuardDates, summarizeGuardDates } from '../periodCalendar.js';
 import { DeleteActions } from './DeleteActions.js';
 import { DayRows } from './DaysListPanel.js';
@@ -54,9 +54,9 @@ export function PeriodsListPanel({
             }
 
             return (
-              <li key={period.id}>
+              <li key={period.id} className="relative">
                 <details id={`calendar-period-${period.id}`} className="group rounded-lg border border-slate-200">
-                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-3 hover:bg-slate-50 focus-visible:outline-cyan-700">
+                  <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg py-3 pl-3 pr-14 hover:bg-slate-50 focus-visible:outline-cyan-700">
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span aria-hidden="true" className="text-slate-500 transition-transform group-open:rotate-90">▸</span>
                       <span className="min-w-0 break-words">
@@ -68,28 +68,23 @@ export function PeriodsListPanel({
                       {status}
                     </Badge>
                   </summary>
-                  <div className="border-t border-slate-200 px-3 py-3">
-                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <p className="min-w-0 break-words text-xs text-slate-600">ID del periodo: {period.id}</p>
-                      <div className="flex flex-wrap gap-2">
-                        <PrimaryButton type="button" onClick={() => onAddDay(period.id)}>
-                          {period.dayIds.length ? 'Agregar fecha' : 'Agregar primera fecha'}
-                        </PrimaryButton>
-                        <PrimaryButton tone="neutral" type="button" onClick={() => onEditPeriod(period.id)}>
-                          Editar periodo
-                        </PrimaryButton>
-                        <DeleteActions label={`el período ${label}`} action="Eliminar período"
-                          disabledReason={period.dayIds.length ? 'Primero mové o eliminá las fechas del bloque.' : undefined}
-                          description={() => `Se eliminará el período vacío «${label}» (ID: ${period.id}).`}
-                          onDelete={() => dispatch({ type: 'deletePeriod', periodId: period.id })} />
-                      </div>
-                    </div>
+                  {(dates.length > 0 || missingIds.length > 0) && <div className="border-t border-slate-200 px-3 py-3">
                     {missingIds.length > 0 ? (
                       <p className="break-words text-sm text-amber-800">Fechas no encontradas: {missingIds.join(', ')}</p>
                     ) : null}
                     <DayRows availability={instanceDraft.availability} days={dates} dispatch={dispatch} onEditDay={onEditDay} />
-                  </div>
+                  </div>}
                 </details>
+                <div className="absolute right-1 top-1">
+                  <DeleteActions label={`el período ${label}`} action="Eliminar período"
+                    actions={[
+                      { label: period.dayIds.length ? 'Agregar fecha' : 'Agregar primera fecha', onClick: () => onAddDay(period.id) },
+                      { label: 'Editar período', onClick: () => onEditPeriod(period.id) }
+                    ]}
+                    disabledReason={period.dayIds.length ? 'Primero mové o eliminá las fechas del bloque.' : undefined}
+                    description={() => `Se eliminará el período vacío «${label}» (ID: ${period.id}).`}
+                    onDelete={() => dispatch({ type: 'deletePeriod', periodId: period.id })} />
+                </div>
               </li>
             );
           })}
