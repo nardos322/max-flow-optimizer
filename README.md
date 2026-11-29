@@ -50,7 +50,9 @@ Desde la raíz del repositorio, ejecutá:
 docker compose up --build
 ```
 
-Abrí el [planificador](http://127.0.0.1:4173). Podés consultar el [estado de la API](http://127.0.0.1:3000/health) en el puerto 3000. Compose conserva el historial de SQLite en el volumen `maxflow-runs`.
+El **frontend** se levanta en el **puerto 4173**. Desde la PC donde ejecutaste Docker, abrí [http://localhost:4173](http://localhost:4173).
+
+La **API** se levanta en el **puerto 3000**. Podés consultar su estado en [http://localhost:3000/health](http://localhost:3000/health). Compose conserva el historial de SQLite en el volumen `maxflow-runs`.
 
 ## Recorrido por el planificador
 
