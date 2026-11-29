@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 
 import { getPeriodIdForDay } from '../draft/index.js';
 import { useAppDispatch, useAppState } from '../../state/appState.js';
-import { PageSection, PrimaryButton } from '../../shared/ui/index.js';
+import { Field, PageSection, PrimaryButton, TextInput } from '../../shared/ui/index.js';
 import { DayFormPanel } from './components/DayFormPanel.js';
 import { DaysListPanel } from './components/DaysListPanel.js';
 import { PeriodFormPanel } from './components/PeriodFormPanel.js';
@@ -18,6 +18,10 @@ export function PeriodsPage() {
   const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
   const [editingDayId, setEditingDayId] = useState<string | null>(null);
   const [selectedDayIds, setSelectedDayIds] = useState<string[]>([]);
+  const createDialog = useRef<HTMLDialogElement>(null);
+  const createForm = useForm<PeriodFormValues>({ defaultValues: { id: '' } });
+  const [createdPeriodId, setCreatedPeriodId] = useState<string | null>(null);
+  const [newDayPeriodId, setNewDayPeriodId] = useState<string | null>(null);
   const periodFormRef = useRef<HTMLDivElement>(null);
   const dayFormRef = useRef<HTMLDivElement>(null);
 
@@ -74,7 +78,7 @@ export function PeriodsPage() {
       dayForm.reset({
         id: '',
         date: '',
-        periodId: instanceDraft.periods[0]?.id ?? ''
+        periodId: newDayPeriodId ?? instanceDraft.periods[0]?.id ?? ''
       });
       return;
     }
@@ -84,14 +88,18 @@ export function PeriodsPage() {
       date: editingDay.date,
       periodId: getPeriodIdForDay(instanceDraft.periods, editingDay.id) ?? ''
     });
-  }, [dayForm, editingDay, instanceDraft.periods]);
+  }, [dayForm, editingDay, instanceDraft.periods, newDayPeriodId]);
 
   const openPeriodForm = (periodId: string | null) => {
     setEditingPeriodId(periodId);
-    periodFormRef.current?.focus();
   };
 
+  useEffect(() => {
+    if (editingPeriodId) periodFormRef.current?.focus();
+  }, [editingPeriodId]);
+
   const openDayForm = (dayId: string | null) => {
+    setNewDayPeriodId(null);
     setEditingDayId(dayId);
     dayFormRef.current?.focus();
   };
@@ -102,11 +110,52 @@ export function PeriodsPage() {
       description="Consulta las guardias por bloque y organiza las fechas que necesitas cubrir."
       actions={
         <>
-          <PrimaryButton type="button" onClick={() => openPeriodForm(null)}>Nuevo periodo</PrimaryButton>
+          <PrimaryButton type="button" onClick={() => {
+            createForm.reset({ id: '' });
+            createDialog.current?.showModal();
+            createForm.setFocus('id');
+          }}>Nuevo período</PrimaryButton>
           <PrimaryButton type="button" tone="neutral" onClick={() => openDayForm(null)}>Nueva fecha</PrimaryButton>
         </>
       }
     >
+      <dialog
+        ref={createDialog}
+        aria-labelledby="create-period-title"
+        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-auto rounded-lg p-5 shadow-panel backdrop:bg-slate-900/50"
+      >
+        <h3 id="create-period-title" className="text-lg font-semibold">Nuevo período</h3>
+        <p className="mt-1 text-sm text-slate-600">Después podés agregarle fechas.</p>
+        <form className="mt-4 space-y-4" onSubmit={createForm.handleSubmit(({ id }) => {
+          dispatch({ type: 'upsertPeriod', period: { id, dayIds: [] } });
+          setCreatedPeriodId(id);
+          createDialog.current?.close();
+        })}>
+          <Field label="ID del período" error={createForm.formState.errors.id?.message}>
+            <TextInput placeholder="invierno" {...createForm.register('id', {
+              setValueAs: (value: string) => value.trim(),
+              required: 'Ingresá el ID del período.',
+              validate: (id) => !instanceDraft.periods.some((period) => period.id === id) || 'Ya existe un período con ese ID.'
+            })} />
+          </Field>
+          <div className="flex flex-wrap justify-end gap-2">
+            <PrimaryButton type="button" tone="neutral" onClick={() => createDialog.current?.close()}>Cancelar</PrimaryButton>
+            <PrimaryButton type="submit">Crear período</PrimaryButton>
+          </div>
+        </form>
+      </dialog>
+      {createdPeriodId && instanceDraft.periods.some((period) => period.id === createdPeriodId) ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-lg bg-cyan-50 p-3">
+          <span role="status">Período {createdPeriodId} creado.</span>
+          <PrimaryButton type="button" tone="neutral" onClick={() => {
+            setEditingDayId(null);
+            setNewDayPeriodId(createdPeriodId);
+            setCreatedPeriodId(null);
+            dayForm.reset({ id: '', date: '', periodId: createdPeriodId });
+            dayFormRef.current?.focus();
+          }}>Agregar fecha</PrimaryButton>
+        </div>
+      ) : null}
       <PeriodsListPanel
         dispatch={dispatch}
         instanceDraft={instanceDraft}
@@ -118,7 +167,7 @@ export function PeriodsPage() {
       ) : null}
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        <div ref={periodFormRef} role="region" aria-label="Formulario de periodo" tabIndex={-1} className="min-w-0">
+        {editingPeriod ? <div ref={periodFormRef} role="region" aria-label="Formulario de periodo" tabIndex={-1} className="min-w-0">
           <PeriodFormPanel
             assignableDays={assignableDays}
             editingPeriod={editingPeriod}
@@ -144,7 +193,7 @@ export function PeriodsPage() {
               setSelectedDayIds([]);
             }}
           />
-        </div>
+        </div> : null}
 
         <div ref={dayFormRef} role="region" aria-label="Formulario de fecha" tabIndex={-1} className="min-w-0">
           <DayFormPanel
@@ -152,6 +201,7 @@ export function PeriodsPage() {
             editingDay={editingDay}
             instanceDraft={instanceDraft}
             onCancel={() => {
+              setNewDayPeriodId(null);
               setEditingDayId(null);
               dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
             }}
@@ -164,6 +214,7 @@ export function PeriodsPage() {
                 },
                 periodId: values.periodId
               });
+              setNewDayPeriodId(null);
               setEditingDayId(null);
               dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
             }}
