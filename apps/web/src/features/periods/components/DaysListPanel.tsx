@@ -5,8 +5,11 @@ import type { InstanceDraft } from '../../../types.js';
 import { Panel, PrimaryButton } from '../../../shared/ui/index.js';
 import { formatGuardDate } from '../periodCalendar.js';
 
+import { DeleteActions } from './DeleteActions.js';
+
 type DayListProps = {
   days: InstanceDraft['days'];
+  availability: InstanceDraft['availability'];
   dispatch: Dispatch<AppAction>;
   onEditDay: (dayId: string) => void;
 };
@@ -19,13 +22,13 @@ export function DaysListPanel(props: DayListProps) {
   );
 }
 
-export function DayRows({ days, dispatch, onEditDay }: DayListProps) {
+export function DayRows({ days, availability, dispatch, onEditDay }: DayListProps) {
   return (
     <ul className="divide-y divide-slate-200">
       {days.map(({ id, date }) => {
         const label = formatGuardDate(date);
         return (
-          <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+          <li key={id} id={`calendar-day-${id}`} tabIndex={-1} className="flex flex-wrap items-center justify-between gap-2 py-2">
             <div className="min-w-0 break-words text-sm">
               <time dateTime={date} className="font-medium text-slate-900">{label}</time>
               {id !== date ? <span className="ml-2 text-xs text-slate-600">ID: {id}</span> : null}
@@ -34,14 +37,14 @@ export function DayRows({ days, dispatch, onEditDay }: DayListProps) {
               <PrimaryButton type="button" tone="neutral" aria-label={'Editar fecha ' + label} onClick={() => onEditDay(id)}>
                 Editar
               </PrimaryButton>
-              <PrimaryButton
-                type="button"
-                tone="danger"
-                aria-label={'Eliminar fecha ' + label}
-                onClick={() => dispatch({ type: 'deleteDay', dayId: id })}
-              >
-                Eliminar
-              </PrimaryButton>
+              <DeleteActions label={`la fecha ${label} (${id})`} action="Eliminar fecha"
+                description={() => {
+                  const count = new Set(availability.filter((pair) => pair.dayId === id).map((pair) => pair.medicId)).size;
+                  const impact = count === 0 ? 'No hay disponibilidad médica registrada para ese día.'
+                    : `También se eliminará la disponibilidad de ${count} ${count === 1 ? 'médico' : 'médicos'}.`;
+                  return `Se eliminará la fecha ${date} (ID: ${id}). ${impact}`;
+                }}
+                onDelete={() => dispatch({ type: 'deleteDay', dayId: id })} />
             </div>
           </li>
         );

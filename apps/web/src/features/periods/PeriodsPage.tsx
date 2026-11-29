@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 import { getPeriodIdForDay } from '../draft/index.js';
 import { useAppDispatch, useAppState } from '../../state/appState.js';
-import { Field, PageSection, PrimaryButton, TextInput } from '../../shared/ui/index.js';
+import { PageSection, PrimaryButton } from '../../shared/ui/index.js';
 import { DayFormPanel } from './components/DayFormPanel.js';
 import { DaysListPanel } from './components/DaysListPanel.js';
 import { PeriodFormPanel } from './components/PeriodFormPanel.js';
@@ -12,215 +12,112 @@ import { PeriodsListPanel } from './components/PeriodsListPanel.js';
 import { compareGuardDates } from './periodCalendar.js';
 import { dayFormSchema, type DayFormValues, type PeriodFormValues } from './types.js';
 
+type Editor = { kind: 'period' | 'day'; id: string | null };
+
 export function PeriodsPage() {
   const { instanceDraft } = useAppState();
   const dispatch = useAppDispatch();
-  const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
-  const [editingDayId, setEditingDayId] = useState<string | null>(null);
-  const [selectedDayIds, setSelectedDayIds] = useState<string[]>([]);
-  const createDialog = useRef<HTMLDialogElement>(null);
-  const createForm = useForm<PeriodFormValues>({ defaultValues: { id: '' } });
-  const [createdPeriodId, setCreatedPeriodId] = useState<string | null>(null);
-  const [newDayPeriodId, setNewDayPeriodId] = useState<string | null>(null);
-  const periodFormRef = useRef<HTMLDivElement>(null);
-  const dayFormRef = useRef<HTMLDivElement>(null);
+  const { periods, days } = instanceDraft;
+  const [editor, setEditor] = useState<Editor | null>(null);
+  const [notice, setNotice] = useState<{ message: string; periodId?: string; savedDay?: { id: string; periodId: string } } | null>(null);
+  const [selectedDays, setSelectedDays] = useState<string[]>([]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const periodForm = useForm<PeriodFormValues>();
+  const dayForm = useForm<DayFormValues>({ resolver: zodResolver(dayFormSchema) });
+  const editingPeriod = periods.find((period) => editor?.kind === 'period' && period.id === editor.id) ?? null;
+  const editingDay = days.find((day) => editor?.kind === 'day' && day.id === editor.id) ?? null;
+  const assigned = new Set(periods.flatMap((period) => period.dayIds));
+  const unassigned = days.filter((day) => !assigned.has(day.id)).sort(compareGuardDates);
 
-  const editingPeriod = useMemo(
-    () => instanceDraft.periods.find((period) => period.id === editingPeriodId) ?? null,
-    [editingPeriodId, instanceDraft.periods]
-  );
-  const editingDay = useMemo(
-    () => instanceDraft.days.find((day) => day.id === editingDayId) ?? null,
-    [editingDayId, instanceDraft.days]
-  );
-  const assignableDays = useMemo(() => {
-    return instanceDraft.days.filter((day) => {
-      const assignedPeriodId = getPeriodIdForDay(instanceDraft.periods, day.id);
-      return assignedPeriodId === null || assignedPeriodId === editingPeriodId;
-    });
-  }, [editingPeriodId, instanceDraft.days, instanceDraft.periods]);
+  useLayoutEffect(() => {
+    if (editor) dialog.current?.showModal();
+  }, [editor]);
 
-  const unassignedDays = useMemo(() => {
-    const assignedIds = new Set(instanceDraft.periods.flatMap((period) => period.dayIds));
-    return instanceDraft.days.filter((day) => !assignedIds.has(day.id)).sort(compareGuardDates);
-  }, [instanceDraft.days, instanceDraft.periods]);
-
-  const periodForm = useForm<PeriodFormValues>({
-    defaultValues: {
-      id: ''
+  useLayoutEffect(() => {
+    if (editor || !notice?.savedDay) return;
+    const { id, periodId } = notice.savedDay;
+    const block = document.getElementById(`calendar-period-${periodId}`);
+    if (block instanceof HTMLDetailsElement) {
+      block.open = true;
+      document.getElementById(`calendar-day-${id}`)?.focus();
     }
-  });
+  }, [editor, notice]);
 
-  const dayForm = useForm<DayFormValues>({
-    resolver: zodResolver(dayFormSchema),
-    defaultValues: {
-      id: '',
-      date: '',
-      periodId: instanceDraft.periods[0]?.id ?? ''
-    }
-  });
+  function openPeriod(id: string | null) {
+    setNotice((previous) => previous?.savedDay ? null : previous);
+    periodForm.reset({ id: id ?? '' });
+    setSelectedDays(periods.find((period) => period.id === id)?.dayIds ?? []);
+    setEditor({ kind: 'period', id });
+  }
 
-  useEffect(() => {
-    if (!editingPeriod) {
-      periodForm.reset({ id: '' });
-      setSelectedDayIds([]);
-      return;
-    }
-
-    periodForm.reset({
-      id: editingPeriod.id
-    });
-    setSelectedDayIds(editingPeriod.dayIds);
-  }, [editingPeriod, periodForm]);
-
-  useEffect(() => {
-    if (!editingDay) {
-      dayForm.reset({
-        id: '',
-        date: '',
-        periodId: newDayPeriodId ?? instanceDraft.periods[0]?.id ?? ''
-      });
-      return;
-    }
-
+  function openDay(id: string | null, periodId = periods[0]?.id ?? '') {
+    setNotice((previous) => previous?.savedDay ? null : previous);
+    const day = days.find((item) => item.id === id);
     dayForm.reset({
-      id: editingDay.id,
-      date: editingDay.date,
-      periodId: getPeriodIdForDay(instanceDraft.periods, editingDay.id) ?? ''
+      id: day?.id ?? '',
+      date: day?.date ?? '',
+      periodId: day ? getPeriodIdForDay(periods, day.id) ?? '' : periodId
     });
-  }, [dayForm, editingDay, instanceDraft.periods, newDayPeriodId]);
+    setEditor({ kind: 'day', id });
+  }
 
-  const openPeriodForm = (periodId: string | null) => {
-    setEditingPeriodId(periodId);
-  };
+  function savePeriod({ id }: PeriodFormValues) {
+    dispatch({ type: 'upsertPeriod', period: { id, dayIds: selectedDays } });
+    setNotice(editingPeriod ? { message: 'Cambios del período guardados.' } : { message: `Período ${id} creado.`, periodId: id });
+    dialog.current?.close();
+  }
 
-  useEffect(() => {
-    if (editingPeriodId) periodFormRef.current?.focus();
-  }, [editingPeriodId]);
+  function saveDay({ id, date, periodId }: DayFormValues) {
+    if (!editingDay && days.some((day) => day.id === id)) {
+      dayForm.setError('id', { message: 'Ya existe una fecha con ese ID.' }, { shouldFocus: true });
+      return;
+    }
+    dispatch({ type: 'upsertDay', day: { id, date }, periodId });
+    setNotice({ message: `Fecha ${id} ${editingDay ? 'actualizada' : 'creada'} en ${periodId}.`, savedDay: { id, periodId } });
+    dialog.current?.close();
+  }
 
-  const openDayForm = (dayId: string | null) => {
-    setNewDayPeriodId(null);
-    setEditingDayId(dayId);
-    dayFormRef.current?.focus();
-  };
+  const isPeriod = editor?.kind === 'period';
+  const action = isPeriod ? 'período' : 'fecha';
+  const title = editor?.id ? `Editar ${action} ${editor.id}` : isPeriod ? 'Nuevo período' : 'Nueva fecha';
 
   return (
-    <PageSection
-      title="Periodos"
-      description="Consulta las guardias por bloque y organiza las fechas que necesitas cubrir."
-      actions={
-        <>
-          <PrimaryButton type="button" onClick={() => {
-            createForm.reset({ id: '' });
-            createDialog.current?.showModal();
-            createForm.setFocus('id');
-          }}>Nuevo período</PrimaryButton>
-          <PrimaryButton type="button" tone="neutral" onClick={() => openDayForm(null)}>Nueva fecha</PrimaryButton>
-        </>
-      }
+    <PageSection title="Periodos" description="Consultá las guardias por bloque y organizá las fechas que necesitás cubrir."
+      actions={<>
+        <PrimaryButton type="button" onClick={() => openPeriod(null)}>Nuevo período</PrimaryButton>
+        <PrimaryButton type="button" tone="neutral" disabled={!periods.length} onClick={() => openDay(null)}>Nueva fecha</PrimaryButton>
+      </>}
     >
-      <dialog
-        ref={createDialog}
-        aria-labelledby="create-period-title"
-        className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-auto rounded-lg p-5 shadow-panel backdrop:bg-slate-900/50"
-      >
-        <h3 id="create-period-title" className="text-lg font-semibold">Nuevo período</h3>
-        <p className="mt-1 text-sm text-slate-600">Después podés agregarle fechas.</p>
-        <form className="mt-4 space-y-4" onSubmit={createForm.handleSubmit(({ id }) => {
-          dispatch({ type: 'upsertPeriod', period: { id, dayIds: [] } });
-          setCreatedPeriodId(id);
-          createDialog.current?.close();
-        })}>
-          <Field label="ID del período" error={createForm.formState.errors.id?.message}>
-            <TextInput placeholder="invierno" {...createForm.register('id', {
-              setValueAs: (value: string) => value.trim(),
-              required: 'Ingresá el ID del período.',
-              validate: (id) => !instanceDraft.periods.some((period) => period.id === id) || 'Ya existe un período con ese ID.'
-            })} />
-          </Field>
-          <div className="flex flex-wrap justify-end gap-2">
-            <PrimaryButton type="button" tone="neutral" onClick={() => createDialog.current?.close()}>Cancelar</PrimaryButton>
-            <PrimaryButton type="submit">Crear período</PrimaryButton>
-          </div>
-        </form>
-      </dialog>
-      {createdPeriodId && instanceDraft.periods.some((period) => period.id === createdPeriodId) ? (
+      {notice && (!notice.periodId || periods.some((period) => period.id === notice.periodId)) && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg bg-cyan-50 p-3">
-          <span role="status">Período {createdPeriodId} creado.</span>
-          <PrimaryButton type="button" tone="neutral" onClick={() => {
-            setEditingDayId(null);
-            setNewDayPeriodId(createdPeriodId);
-            setCreatedPeriodId(null);
-            dayForm.reset({ id: '', date: '', periodId: createdPeriodId });
-            dayFormRef.current?.focus();
-          }}>Agregar fecha</PrimaryButton>
+          <span role="status">{notice.message}</span>
+          {notice.periodId && <PrimaryButton type="button" tone="neutral" onClick={() => openDay(null, notice.periodId)}>Agregar fecha</PrimaryButton>}
         </div>
-      ) : null}
-      <PeriodsListPanel
-        dispatch={dispatch}
-        instanceDraft={instanceDraft}
-        onEditPeriod={openPeriodForm}
-        onEditDay={openDayForm}
-      />
-      {unassignedDays.length > 0 ? (
-        <DaysListPanel days={unassignedDays} dispatch={dispatch} onEditDay={openDayForm} />
-      ) : null}
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-        {editingPeriod ? <div ref={periodFormRef} role="region" aria-label="Formulario de periodo" tabIndex={-1} className="min-w-0">
-          <PeriodFormPanel
-            assignableDays={assignableDays}
-            editingPeriod={editingPeriod}
-            instanceDraft={instanceDraft}
-            periodForm={periodForm}
-            selectedDayIds={selectedDayIds}
-            onCancel={() => {
-              setEditingPeriodId(null);
-              periodForm.reset({ id: '' });
-              setSelectedDayIds([]);
-            }}
-            onSelectedDayIdsChange={setSelectedDayIds}
-            onSubmit={(values) => {
-              dispatch({
-                type: 'upsertPeriod',
-                period: {
-                  id: values.id,
-                  dayIds: selectedDayIds
-                }
-              });
-              setEditingPeriodId(null);
-              periodForm.reset({ id: '' });
-              setSelectedDayIds([]);
-            }}
-          />
-        </div> : null}
-
-        <div ref={dayFormRef} role="region" aria-label="Formulario de fecha" tabIndex={-1} className="min-w-0">
-          <DayFormPanel
-            dayForm={dayForm}
-            editingDay={editingDay}
-            instanceDraft={instanceDraft}
-            onCancel={() => {
-              setNewDayPeriodId(null);
-              setEditingDayId(null);
-              dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
-            }}
-            onSubmit={(values) => {
-              dispatch({
-                type: 'upsertDay',
-                day: {
-                  id: values.id,
-                  date: values.date
-                },
-                periodId: values.periodId
-              });
-              setNewDayPeriodId(null);
-              setEditingDayId(null);
-              dayForm.reset({ id: '', date: '', periodId: instanceDraft.periods[0]?.id ?? '' });
-            }}
-          />
-        </div>
-      </div>
+      )}
+      <PeriodsListPanel dispatch={dispatch} instanceDraft={instanceDraft} onAddDay={(periodId) => openDay(null, periodId)} onEditPeriod={openPeriod} onEditDay={openDay} />
+      {unassigned.length > 0 && <DaysListPanel availability={instanceDraft.availability} days={unassigned} dispatch={dispatch} onEditDay={openDay} />}
+      {editor && (
+        <dialog ref={dialog} onClose={() => setEditor(null)} aria-labelledby="calendar-editor-title"
+          className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-lg p-0 shadow-panel backdrop:bg-slate-900/50">
+          <div className="space-y-4 p-5">
+            <h3 id="calendar-editor-title" className="text-lg font-semibold">{title}</h3>
+            {isPeriod && !editingPeriod && <p className="text-sm text-slate-600">Después podés agregarle fechas.</p>}
+            {isPeriod ? (
+              <PeriodFormPanel assignableDays={days.filter((day) => !assigned.has(day.id) || editingPeriod?.dayIds.includes(day.id))}
+                editingPeriod={editingPeriod} instanceDraft={instanceDraft} periodForm={periodForm}
+                selectedDayIds={selectedDays} onSelectedDayIdsChange={setSelectedDays} onSubmit={savePeriod} />
+            ) : (
+              <DayFormPanel dayForm={dayForm} editingDay={editingDay} instanceDraft={instanceDraft} onSubmit={saveDay} />
+            )}
+          </div>
+          <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-white p-4">
+            <PrimaryButton type="button" tone="neutral" onClick={() => dialog.current?.close()}>Cancelar</PrimaryButton>
+            <PrimaryButton type="submit" form="calendar-editor" disabled={!isPeriod && !periods.length}>
+              {editor.id ? 'Guardar' : 'Crear'} {action}
+            </PrimaryButton>
+          </div>
+        </dialog>
+      )}
     </PageSection>
   );
 }

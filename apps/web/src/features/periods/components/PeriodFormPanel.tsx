@@ -1,7 +1,7 @@
 import type { UseFormReturn } from 'react-hook-form';
 
 import type { InstanceDraft } from '../../../types.js';
-import { EmptyState, Field, Panel, PrimaryButton, TextInput } from '../../../shared/ui/index.js';
+import { EmptyState, Field, TextInput } from '../../../shared/ui/index.js';
 import type { PeriodFormValues } from '../types.js';
 
 export function PeriodFormPanel({
@@ -10,7 +10,6 @@ export function PeriodFormPanel({
   instanceDraft,
   periodForm,
   selectedDayIds,
-  onCancel,
   onSelectedDayIdsChange,
   onSubmit
 }: {
@@ -19,59 +18,34 @@ export function PeriodFormPanel({
   instanceDraft: InstanceDraft;
   periodForm: UseFormReturn<PeriodFormValues>;
   selectedDayIds: string[];
-  onCancel: () => void;
   onSelectedDayIdsChange: (dayIds: string[]) => void;
   onSubmit: (values: PeriodFormValues) => void;
 }) {
   return (
-    <Panel
-      className="flex h-full flex-col"
-      title={editingPeriod ? `Editar periodo ${editingPeriod.id}` : 'Nuevo periodo'}
-      subtitle={
-        editingPeriod
-          ? 'Los dias pueden reasignarse desde aqui o desde el formulario de dias.'
-          : 'Primero crea el periodo. Luego podras asignarle dias desde el formulario de dias.'
-      }
-      actions={
-        editingPeriod ? (
-          <PrimaryButton tone="neutral" type="button" onClick={onCancel}>
-            Cancelar
-          </PrimaryButton>
-        ) : null
-      }
-    >
-      <form className="flex flex-1 flex-col gap-4" onSubmit={periodForm.handleSubmit(onSubmit)}>
-        <Field label="ID del periodo" error={periodForm.formState.errors.id?.message}>
-          <TextInput
-            placeholder="p1"
-            disabled={Boolean(editingPeriod)}
-            {...periodForm.register('id', {
-              required: 'Ingresa el ID del periodo.',
-              validate: (value) => value.trim().length > 0 || 'Ingresa el ID del periodo.'
-            })}
-          />
-        </Field>
+    <form id="calendar-editor" className="space-y-4" onSubmit={periodForm.handleSubmit(onSubmit)}>
+      <Field label="ID del período" error={periodForm.formState.errors.id?.message}>
+        <TextInput
+          placeholder="invierno"
+          disabled={Boolean(editingPeriod)}
+          {...periodForm.register('id', {
+            setValueAs: (value: string) => value.trim(),
+            required: 'Ingresá el ID del período.',
+            validate: (id) => Boolean(editingPeriod) || !instanceDraft.periods.some((period) => period.id === id) || 'Ya existe un período con ese ID.'
+          })}
+        />
+      </Field>
 
-        <div className="flex-1">
-          {editingPeriod ? (
-            <AssignableDays
-              assignableDays={assignableDays}
-              dayCount={instanceDraft.days.length}
-              selectedDayIds={selectedDayIds}
-              onSelectedDayIdsChange={onSelectedDayIdsChange}
-            />
-          ) : (
-            <EmptyState
-              title="Asignacion de dias despues"
-              message="Crea el periodo primero. Luego asigna o mueve dias desde el formulario de dias."
-            />
-          )}
-        </div>
-        <PrimaryButton className="mt-auto self-start" type="submit">
-          {editingPeriod ? 'Guardar periodo' : 'Crear periodo'}
-        </PrimaryButton>
-      </form>
-    </Panel>
+      <div className="flex-1">
+        {editingPeriod ? (
+          <AssignableDays
+            assignableDays={assignableDays}
+            dayCount={instanceDraft.days.length}
+            selectedDayIds={selectedDayIds}
+            onSelectedDayIdsChange={onSelectedDayIdsChange}
+          />
+        ) : null}
+      </div>
+    </form>
   );
 }
 

@@ -4,16 +4,19 @@ import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
 import { Badge, EmptyState, Panel, PrimaryButton } from '../../../shared/ui/index.js';
 import { compareGuardDates, summarizeGuardDates } from '../periodCalendar.js';
+import { DeleteActions } from './DeleteActions.js';
 import { DayRows } from './DaysListPanel.js';
 
 export function PeriodsListPanel({
   dispatch,
   instanceDraft,
+  onAddDay,
   onEditPeriod,
   onEditDay
 }: {
   dispatch: Dispatch<AppAction>;
   instanceDraft: InstanceDraft;
+  onAddDay: (periodId: string) => void;
   onEditPeriod: (periodId: string) => void;
   onEditDay: (dayId: string) => void;
 }) {
@@ -45,45 +48,46 @@ export function PeriodsListPanel({
             const label = name.charAt(0).toLocaleUpperCase('es-AR') + name.slice(1);
             const missingIds = period.dayIds.filter((dayId) => !daysById.has(dayId));
 
+            let status = dates.length ? `${dates.length} ${dates.length === 1 ? 'guardia' : 'guardias'}` : 'Sin fechas';
+            if (missingIds.length) {
+              status = missingIds.length === 1 ? 'Fecha no encontrada' : 'Fechas no encontradas';
+            }
+
             return (
               <li key={period.id}>
-                <details className="group rounded-lg border border-slate-200">
+                <details id={`calendar-period-${period.id}`} className="group rounded-lg border border-slate-200">
                   <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-3 hover:bg-slate-50 focus-visible:outline-cyan-700">
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span aria-hidden="true" className="text-slate-500 transition-transform group-open:rotate-90">▸</span>
                       <span className="min-w-0 break-words">
                         <span className="block font-semibold text-slate-900">{label}</span>
-                        <span className="block text-sm text-slate-600">{summarizeGuardDates(dates)}</span>
+                        {dates.length > 0 && <span className="block text-sm text-slate-600">{summarizeGuardDates(dates)}</span>}
                       </span>
                     </span>
-                    <Badge tone={dates.length > 0 && missingIds.length === 0 ? 'draft' : 'infeasible'}>
-                      {dates.length > 0 && missingIds.length === 0
-                        ? dates.length + (dates.length === 1 ? ' guardia' : ' guardias')
-                        : 'Incompleto'}
+                    <Badge tone={missingIds.length ? 'infeasible' : 'draft'}>
+                      {status}
                     </Badge>
                   </summary>
                   <div className="border-t border-slate-200 px-3 py-3">
                     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                       <p className="min-w-0 break-words text-xs text-slate-600">ID del periodo: {period.id}</p>
                       <div className="flex flex-wrap gap-2">
+                        <PrimaryButton type="button" onClick={() => onAddDay(period.id)}>
+                          {period.dayIds.length ? 'Agregar fecha' : 'Agregar primera fecha'}
+                        </PrimaryButton>
                         <PrimaryButton tone="neutral" type="button" onClick={() => onEditPeriod(period.id)}>
                           Editar periodo
                         </PrimaryButton>
-                        <PrimaryButton
-                          tone="danger"
-                          type="button"
-                          disabled={period.dayIds.length > 0}
-                          title={period.dayIds.length > 0 ? 'Primero mueve o elimina las fechas del bloque.' : undefined}
-                          onClick={() => dispatch({ type: 'deletePeriod', periodId: period.id })}
-                        >
-                          Eliminar periodo
-                        </PrimaryButton>
+                        <DeleteActions label={`el período ${label}`} action="Eliminar período"
+                          disabledReason={period.dayIds.length ? 'Primero mové o eliminá las fechas del bloque.' : undefined}
+                          description={() => `Se eliminará el período vacío «${label}» (ID: ${period.id}).`}
+                          onDelete={() => dispatch({ type: 'deletePeriod', periodId: period.id })} />
                       </div>
                     </div>
                     {missingIds.length > 0 ? (
                       <p className="break-words text-sm text-amber-800">Fechas no encontradas: {missingIds.join(', ')}</p>
                     ) : null}
-                    <DayRows days={dates} dispatch={dispatch} onEditDay={onEditDay} />
+                    <DayRows availability={instanceDraft.availability} days={dates} dispatch={dispatch} onEditDay={onEditDay} />
                   </div>
                 </details>
               </li>
