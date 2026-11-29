@@ -3,7 +3,7 @@ import type { Dispatch } from 'react';
 import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
 import { Badge, EmptyState, Panel } from '../../../shared/ui/index.js';
-import { compareGuardDates, summarizeGuardDates } from '../periodCalendar.js';
+import { compareGuardDates, summarizeGuardDates } from '../../../lib/guardDates.js';
 import { DeleteActions } from './DeleteActions.js';
 import { DayRows } from './DaysListPanel.js';
 

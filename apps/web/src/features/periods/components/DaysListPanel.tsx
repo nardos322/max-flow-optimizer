@@ -3,7 +3,7 @@ import type { Dispatch } from 'react';
 import type { AppAction } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
 import { Panel, PrimaryButton } from '../../../shared/ui/index.js';
-import { formatGuardDate } from '../periodCalendar.js';
+import { formatGuardDate } from '../../../lib/guardDates.js';
 
 import { DeleteActions } from './DeleteActions.js';
 

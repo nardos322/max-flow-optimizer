@@ -1,4 +1,4 @@
-import type { InstanceDraft } from '../../types.js';
+import type { InstanceDraft } from '../types.js';
 
 type GuardDate = InstanceDraft['days'][number];
 

@@ -1,54 +1,17 @@
 import type { InstanceDraft } from '../types.js';
 import { SolveRequestSchema } from '@maxflow/contracts/v1/schemas';
 
-export const FIXTURE_DRAFT: InstanceDraft = {
-  instanceId: 'tiny-feasible',
-  maxDaysPerMedic: 2,
-  periods: [
-    { id: 'p1', dayIds: ['d1', 'd2'] },
-    { id: 'p2', dayIds: ['d3'] }
-  ],
-  days: [
-    { id: 'd1', date: '2026-04-17' },
-    { id: 'd2', date: '2026-04-18' },
-    { id: 'd3', date: '2026-04-20' }
-  ],
-  medics: [
-    { id: 'm1', name: 'Ana' },
-    { id: 'm2', name: 'Luis' }
-  ],
-  availability: [
-    { medicId: 'm1', dayId: 'd1' },
-    { medicId: 'm1', dayId: 'd3' },
-    { medicId: 'm2', dayId: 'd2' }
-  ]
-};
+import feasibleExample from '../../../../packages/test-data/input/tiny-feasible.json';
+import infeasibleExample from '../../../../packages/test-data/input/tiny-infeasible-availability.json';
 
-export const INFEASIBLE_FIXTURE_DRAFT: InstanceDraft = {
-  instanceId: 'tiny-infeasible-availability',
-  maxDaysPerMedic: 2,
-  periods: [
-    { id: 'p1', dayIds: ['d1', 'd2'] },
-    { id: 'p2', dayIds: ['d3'] }
-  ],
-  days: [
-    { id: 'd1', date: '2026-04-17' },
-    { id: 'd2', date: '2026-04-18' },
-    { id: 'd3', date: '2026-04-20' }
-  ],
-  medics: [
-    { id: 'm1', name: 'Ana' },
-    { id: 'm2', name: 'Luis' }
-  ],
-  availability: [
-    { medicId: 'm1', dayId: 'd1' },
-    { medicId: 'm2', dayId: 'd2' }
-  ]
-};
+export const FIXTURE_DRAFT: InstanceDraft = feasibleExample;
+export const INFEASIBLE_FIXTURE_DRAFT: InstanceDraft = infeasibleExample;
 
 export function createEmptyDraft(): InstanceDraft {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  const suffix = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
   return {
-    instanceId: 'draft-001',
+    instanceId: `draft-${suffix}`,
     maxDaysPerMedic: 1,
     periods: [],
     days: [],

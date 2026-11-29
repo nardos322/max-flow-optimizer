@@ -9,7 +9,7 @@ import { DayFormPanel } from './components/DayFormPanel.js';
 import { DaysListPanel } from './components/DaysListPanel.js';
 import { PeriodFormPanel } from './components/PeriodFormPanel.js';
 import { PeriodsListPanel } from './components/PeriodsListPanel.js';
-import { compareGuardDates } from './periodCalendar.js';
+import { compareGuardDates } from '../../lib/guardDates.js';
 import { dayFormSchema, type DayFormValues, type PeriodFormValues } from './types.js';
 
 type Editor = { kind: 'period' | 'day'; id: string | null; fixedPeriodId?: string };

@@ -2,8 +2,7 @@ import type { SolveResponseV1 } from '@maxflow/contracts/v1';
 
 import type { InstanceDraft } from '../../../types.js';
 import { PrimaryButton } from '../../../shared/ui/index.js';
-
-const dateFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+import { formatGuardDate } from '../../../lib/guardDates.js';
 
 export function DiagnosticsPanel({
   diagnostics,
@@ -30,7 +29,7 @@ export function DiagnosticsPanel({
       ) : (
         <ul className="mt-2 divide-y divide-amber-200">
           {affectedDays.map(({ id, date, periodId }) => {
-            const dateLabel = date ? 'el ' + dateFormatter.format(new Date(date + 'T00:00:00Z')) : id;
+            const dateLabel = date ? 'el ' + formatGuardDate(date) : id;
             return (
               <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="min-w-0 break-words text-sm">
