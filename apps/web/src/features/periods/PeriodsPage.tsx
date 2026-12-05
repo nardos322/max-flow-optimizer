@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { DEFAULT_DOMAIN_LIMITS } from '@maxflow/domain';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -16,7 +16,7 @@ import { dayFormSchema, type DayFormValues, type PeriodFormValues } from './type
 type Editor = { kind: 'period' | 'day'; id: string | null; fixedPeriodId?: string };
 
 export function PeriodsPage() {
-  const { instanceDraft } = useAppState();
+  const { instanceDraft, requestedEditor } = useAppState();
   const dispatch = useAppDispatch();
   const { periods, days } = instanceDraft;
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -61,6 +61,13 @@ export function PeriodsPage() {
     });
     setEditor({ kind: 'day', id, fixedPeriodId });
   }
+
+  useEffect(() => {
+    if (requestedEditor?.kind === 'period') openPeriod(requestedEditor.id);
+    else if (requestedEditor?.kind === 'day') openDay(requestedEditor.id, requestedEditor.fixedPeriodId);
+    else return;
+    dispatch({ type: 'draftEditorOpened' });
+  }, [requestedEditor]);
 
   function savePeriod({ id }: PeriodFormValues) {
     dispatch({ type: 'upsertPeriod', previousId: editingPeriod?.id, period: { id, dayIds: selectedDays } });
@@ -113,7 +120,7 @@ export function PeriodsPage() {
 
   const isPeriod = editor?.kind === 'period';
   const action = isPeriod ? 'período' : 'fecha';
-  const title = editor?.id ? `Editar ${action} ${editingDay?.date ?? editor.id}` : isPeriod ? 'Nuevo período' : editor?.fixedPeriodId ? `Agregar fecha a ${editor.fixedPeriodId}` : 'Nueva fecha';
+  const title = editor && editor.id !== null ? `Editar ${action} ${editingDay?.date ?? editor.id}` : isPeriod ? 'Nuevo período' : editor?.fixedPeriodId ? `Agregar fecha a ${editor.fixedPeriodId}` : 'Nueva fecha';
 
   return (
     <PageSection title="Periodos" description="Consultá las guardias por bloque y organizá las fechas que necesitás cubrir."
@@ -147,7 +154,7 @@ export function PeriodsPage() {
           <div className="sticky bottom-0 flex flex-wrap justify-end gap-2 border-t bg-white p-4">
             <PrimaryButton type="button" tone="neutral" onClick={() => dialog.current?.close()}>Cancelar</PrimaryButton>
             <PrimaryButton type="submit" form="calendar-editor" disabled={!isPeriod && !periods.length}>
-              {editor.id ? 'Guardar' : 'Crear'} {!isPeriod && dayForm.watch('endDate') ? 'fechas' : action}
+              {editor.id !== null ? 'Guardar' : 'Crear'} {!isPeriod && dayForm.watch('endDate') ? 'fechas' : action}
             </PrimaryButton>
           </div>
         </dialog>

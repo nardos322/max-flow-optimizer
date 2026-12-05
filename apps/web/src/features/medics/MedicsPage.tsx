@@ -10,7 +10,7 @@ import { MedicsList } from './components/MedicsList.js';
 import type { MedicFormValues } from './types.js';
 
 export function MedicsPage() {
-  const { instanceDraft, availabilityReviewPeriodId } = useAppState();
+  const { instanceDraft, availabilityReviewPeriodId, availabilityReviewDayId, requestedEditor } = useAppState();
   const dispatch = useAppDispatch();
   const [editingMedicId, setEditingMedicId] = useState<string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -45,6 +45,13 @@ export function MedicsPage() {
     medicForm.setFocus('name');
   }
 
+  useEffect(() => {
+    if (requestedEditor?.kind === 'medic') {
+      openMedic(requestedEditor.id);
+      dispatch({ type: 'draftEditorOpened' });
+    }
+  }, [requestedEditor]);
+
   const availabilityByMedic = useMemo(() => {
     const availability = new Map(instanceDraft.medics.map((medic) => [medic.id, new Set<string>()]));
     for (const { medicId, dayId } of instanceDraft.availability) {
@@ -69,7 +76,11 @@ export function MedicsPage() {
             <h3 ref={reviewHeadingRef} tabIndex={-1} className="font-semibold text-amber-900">
               Revisar disponibilidad · {availabilityReviewPeriodId}
             </h3>
-            <p className="mt-1 text-slate-700">Selecciona un médico para ver las fechas de este periodo.</p>
+            <p className="mt-1 text-slate-700">
+              {availabilityReviewDayId
+                ? `Revisa quién está disponible el ${instanceDraft.days.find(({ id }) => id === availabilityReviewDayId)?.date ?? availabilityReviewDayId}.`
+                : 'Selecciona un médico para ver las fechas de este período.'}
+            </p>
           </div>
           <PrimaryButton tone="neutral" type="button" onClick={() => dispatch({ type: 'setActiveSection', section: 'medics' })}>
             Ver todos los periodos
@@ -94,6 +105,7 @@ export function MedicsPage() {
         dispatch={dispatch}
         instanceDraft={instanceDraft}
         reviewPeriodId={availabilityReviewPeriodId}
+        reviewDayId={availabilityReviewDayId}
         expandedMedicId={expandedMedicId}
         onToggleMedic={(id) => setExpandedMedicId(expandedMedicId === id ? null : id)}
         onEditMedic={openMedic}

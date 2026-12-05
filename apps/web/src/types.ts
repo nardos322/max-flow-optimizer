@@ -10,13 +10,19 @@ import type {
 
 export type AppSection = 'periods' | 'medics' | 'planner' | 'runs';
 
+export type DraftEditor =
+  | { kind: 'medic' | 'period'; id: string | null }
+  | { kind: 'day'; id: string | null; fixedPeriodId?: string };
+
 export type InstanceDraft = SolveRequestV1;
 
 export type ApiErrorDetails = ApiErrorV1['error'];
 
 export type AppState = {
   activeSection: AppSection;
+  requestedEditor: DraftEditor | null;
   availabilityReviewPeriodId: string | null;
+  availabilityReviewDayId: string | null;
   instanceDraft: InstanceDraft;
   lastSolveResult: SolveResponseV1 | null;
   lastSolveError: ApiErrorDetails | null;

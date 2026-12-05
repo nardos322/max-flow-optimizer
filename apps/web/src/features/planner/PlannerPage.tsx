@@ -1,3 +1,6 @@
+import { useRef } from 'react';
+
+import { getDraftRecovery } from './draftRecovery.js';
 import { getDraftIssues } from '../draft/index.js';
 import { buildAssignmentRows } from './assignmentRows.js';
 import { buildCsvContent } from './exportResult.js';
@@ -16,6 +19,25 @@ export function PlannerPage() {
   const dispatch = useAppDispatch();
   const { runSolve } = useSolveDraft();
   const draftIssues = getDraftIssues(state.instanceDraft);
+  const summaryRef = useRef<HTMLDetailsElement>(null);
+  const draftIssue = draftIssues[0] ?? null;
+  const recovery = draftIssue && getDraftRecovery(draftIssue, state.instanceDraft);
+
+  function openRecovery() {
+    if (!recovery) return;
+    const { target } = recovery;
+    if (target.kind === 'metadata') {
+      if (summaryRef.current) {
+        summaryRef.current.open = true;
+        summaryRef.current.querySelector<HTMLInputElement>(`input[name="${target.field}"]`)?.focus();
+      }
+    } else {
+      // The dialog restores focus to this persistent way back to the Planner on close.
+      document.getElementById('nav-planner')?.focus();
+      dispatch({ type: 'openDraftEditor', editor: target });
+    }
+  }
+
   const isSolving = state.activeSolveId !== null;
   const result = isSolving || state.lastSolveError ? null : state.lastSolveResult;
   const optimization = result?.optimization;
@@ -40,9 +62,11 @@ export function PlannerPage() {
       description="Resuelve el calendario y revisa la cobertura de guardias."
       actions={<span role="status"><Badge tone={status.tone}>{status.label}</Badge></span>}
     >
-      <InputSummaryPanel instanceDraft={state.instanceDraft} draftIssues={draftIssues} />
+      <InputSummaryPanel summaryRef={summaryRef} instanceDraft={state.instanceDraft} draftIssues={draftIssues} />
       <SolveActionsPanel
-        draftIssue={draftIssues[0] ?? null}
+        draftIssue={draftIssue}
+        recovery={recovery}
+        onRecover={openRecovery}
         isSolving={isSolving}
         lastSolveError={state.lastSolveError}
         optimizationObjective={state.optimizationObjective}
@@ -73,7 +97,7 @@ export function PlannerPage() {
               <DiagnosticsPanel
                 diagnostics={result.diagnostics}
                 draft={state.instanceDraft}
-                onReviewPeriod={(periodId) => dispatch({ type: 'reviewAvailability', periodId })}
+                onReviewPeriod={(periodId, dayId) => dispatch({ type: 'reviewAvailability', periodId, dayId })}
               />
             ) : null}
           </section>

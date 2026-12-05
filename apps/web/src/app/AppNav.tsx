@@ -14,6 +14,7 @@ export function AppNav() {
             return (
               <button
                 key={section.id}
+                id={`nav-${section.id}`}
                 type="button"
                 aria-current={isActive ? 'page' : undefined}
                 className={`min-h-10 rounded-lg px-1.5 text-xs font-medium transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-700 sm:px-4 sm:text-sm ${

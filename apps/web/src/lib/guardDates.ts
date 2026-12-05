@@ -1,3 +1,4 @@
+import { DaySchema } from '@maxflow/contracts/v1/schemas';
 import type { InstanceDraft } from '../types.js';
 
 type GuardDate = InstanceDraft['days'][number];
@@ -16,10 +17,14 @@ export function compareGuardDates(left: GuardDate, right: GuardDate): number {
 
 export function formatGuardDate(date: string, includeYear = false): string {
   const formatter = includeYear ? fullDateFormatter : dayFormatter;
-  return formatter.format(new Date(date + 'T00:00:00Z'));
+  const value = new Date(date + 'T00:00:00Z');
+  if (!DaySchema.shape.date.safeParse(date).success) return date || 'Fecha sin definir';
+  return formatter.format(value);
 }
 
 export function summarizeGuardDates(dates: GuardDate[]): string {
+  const invalid = dates.find(({ date }) => !DaySchema.shape.date.safeParse(date).success);
+  if (invalid) return invalid.date || 'Fecha sin definir';
   const first = dates[0]?.date;
   if (!first) return 'Sin fechas asignadas';
   if (dates.length === 1) return formatGuardDate(first);

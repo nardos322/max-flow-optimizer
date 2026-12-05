@@ -11,7 +11,7 @@ export function DiagnosticsPanel({
 }: {
   diagnostics: Extract<SolveResponseV1, { feasible: false }>['diagnostics'];
   draft: InstanceDraft;
-  onReviewPeriod: (periodId: string) => void;
+  onReviewPeriod: (periodId: string, dayId: string) => void;
 }) {
   const dates = new Map(draft.days.map(({ id, date }) => [id, date]));
   const periods = new Map(draft.periods.flatMap(({ id, dayIds }) => dayIds.map((dayId) => [dayId, id] as const)));
@@ -43,7 +43,7 @@ export function DiagnosticsPanel({
                   </p>
                 </div>
                 {periodId ? (
-                  <PrimaryButton tone="neutral" type="button" onClick={() => onReviewPeriod(periodId)}>
+                  <PrimaryButton tone="neutral" type="button" onClick={() => onReviewPeriod(periodId, id)}>
                     Revisar disponibilidad
                   </PrimaryButton>
                 ) : null}

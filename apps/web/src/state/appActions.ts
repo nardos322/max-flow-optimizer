@@ -6,11 +6,13 @@ import type {
   SolveResponseV1
 } from '@maxflow/contracts/v1';
 
-import type { ApiErrorDetails, AppSection, InstanceDraft } from '../types.js';
+import type { ApiErrorDetails, AppSection, DraftEditor, InstanceDraft } from '../types.js';
 
 export type AppAction =
   | { type: 'setActiveSection'; section: AppSection }
-  | { type: 'reviewAvailability'; periodId: string }
+  | { type: 'openDraftEditor'; editor: DraftEditor }
+  | { type: 'draftEditorOpened' }
+  | { type: 'reviewAvailability'; periodId: string; dayId?: string }
   | { type: 'loadFixture'; variant?: 'feasible' | 'infeasible' }
   | { type: 'setAvailability'; availability: InstanceDraft['availability'] }
   | { type: 'replaceDraft'; draft: InstanceDraft }

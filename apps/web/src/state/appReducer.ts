@@ -16,7 +16,9 @@ import {
 
 export const initialAppState: AppState = {
   activeSection: 'periods',
+  requestedEditor: null,
   availabilityReviewPeriodId: null,
+  availabilityReviewDayId: null,
   instanceDraft: createEmptyDraft(),
   lastSolveResult: null,
   lastSolveError: null,
@@ -36,19 +38,31 @@ export function appStateReducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         activeSection: action.section,
-        availabilityReviewPeriodId: null
+        requestedEditor: null,
+        availabilityReviewPeriodId: null,
+        availabilityReviewDayId: null
       };
+    case 'openDraftEditor':
+      return {
+        ...state,
+        activeSection: action.editor.kind === 'medic' ? 'medics' : 'periods',
+        availabilityReviewPeriodId: null,
+        availabilityReviewDayId: null,
+        requestedEditor: action.editor
+      };
+    case 'draftEditorOpened':
+      return { ...state, requestedEditor: null };
     case 'reviewAvailability':
-      return { ...state, activeSection: 'medics', availabilityReviewPeriodId: action.periodId };
+      return { ...state, activeSection: 'medics', availabilityReviewPeriodId: action.periodId, availabilityReviewDayId: action.dayId ?? null };
     case 'loadFixture':
       return resetSolveState(
-        { ...state, availabilityReviewPeriodId: null },
+        { ...state, availabilityReviewPeriodId: null, availabilityReviewDayId: null },
         action.variant === 'infeasible' ? INFEASIBLE_FIXTURE_DRAFT : FIXTURE_DRAFT
       );
     case 'setAvailability':
       return resetSolveState(state, replaceDraft({ ...state.instanceDraft, availability: action.availability }));
     case 'replaceDraft':
-      return resetSolveState({ ...state, availabilityReviewPeriodId: null }, replaceDraft(action.draft));
+      return resetSolveState({ ...state, availabilityReviewPeriodId: null, availabilityReviewDayId: null }, replaceDraft(action.draft));
     case 'setInstanceMeta':
       return resetSolveState(state, setInstanceMeta(state.instanceDraft, action.patch));
     case 'upsertPeriod':
@@ -141,6 +155,7 @@ export function appStateReducer(state: AppState, action: AppAction): AppState {
         ...resetSolveState(state, replaceDraft(action.run.input)),
         activeSection: 'planner',
         availabilityReviewPeriodId: null,
+        availabilityReviewDayId: null,
         optimizationObjective: action.run.input.optimization?.objective ?? 'none',
         selectedRun: action.run
       };

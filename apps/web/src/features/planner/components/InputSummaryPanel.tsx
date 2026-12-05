@@ -1,15 +1,18 @@
-import type { ChangeEvent } from 'react';
+import type { ChangeEvent, RefObject } from 'react';
 
 import { describeIssue, type DraftIssue } from '../../draft/index.js';
 import { useAppDispatch } from '../../../state/appState.js';
 import type { InstanceDraft } from '../../../types.js';
 import { Field, NumberInput, TextInput } from '../../../shared/ui/index.js';
+import { getDraftRecovery } from '../draftRecovery.js';
 import { SummaryStat } from './SummaryStat.js';
 
 export function InputSummaryPanel({
+  summaryRef,
   instanceDraft,
   draftIssues
 }: {
+  summaryRef: RefObject<HTMLDetailsElement>;
   instanceDraft: InstanceDraft;
   draftIssues: DraftIssue[];
 }) {
@@ -17,11 +20,12 @@ export function InputSummaryPanel({
   const draftIssue = draftIssues[0] ?? null;
 
   return (
-    <details className="rounded-lg border border-slate-200 bg-white px-4 py-3">
+    <details ref={summaryRef} className="rounded-lg border border-slate-200 bg-white px-4 py-3">
       <summary className="cursor-pointer text-sm font-semibold text-slate-900">Datos del borrador</summary>
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <Field label="ID del borrador">
           <TextInput
+            name="instanceId"
             value={instanceDraft.instanceId}
             onChange={(event) =>
               dispatch({
@@ -33,6 +37,7 @@ export function InputSummaryPanel({
         </Field>
         <Field label="Máximo de guardias por médico">
           <NumberInput
+            name="maxDaysPerMedic"
             min={0}
             value={instanceDraft.maxDaysPerMedic}
             onChange={(event: ChangeEvent<HTMLInputElement>) =>
@@ -60,12 +65,12 @@ export function InputSummaryPanel({
           draftIssue ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
         }`}
       >
-        <p>{draftIssue ? describeIssue(draftIssue) : 'Listo para resolver.'}</p>
+        <p>{draftIssue ? getDraftRecovery(draftIssue, instanceDraft)?.message ?? describeIssue(draftIssue) : 'Listo para resolver.'}</p>
         {draftIssues.length > 1 ? (
           <ul className="mt-3 list-disc space-y-1 pl-5 text-xs">
             {draftIssues.slice(1, 4).map((issue, index) => (
               <li key={`${issue.code}-${issue.path ?? 'root'}-${index}`}>
-                {describeIssue(issue)}
+                {getDraftRecovery(issue, instanceDraft)?.message ?? describeIssue(issue)}
               </li>
             ))}
           </ul>

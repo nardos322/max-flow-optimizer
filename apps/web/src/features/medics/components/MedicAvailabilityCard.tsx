@@ -12,6 +12,7 @@ export function MedicAvailabilityCard({
   medic,
   selectedDays,
   reviewPeriodId,
+  reviewDayId,
   expanded,
   onToggle,
   onEditMedic
@@ -21,6 +22,7 @@ export function MedicAvailabilityCard({
   medic: InstanceDraft['medics'][number];
   selectedDays: Set<string>;
   reviewPeriodId: string | null;
+  reviewDayId: string | null;
   expanded: boolean;
   onToggle: () => void;
   onEditMedic: (medicId: string) => void;
@@ -71,6 +73,7 @@ export function MedicAvailabilityCard({
                 medicId={medic.id}
                 selectedDays={selectedDays}
                 reviewPeriodId={reviewPeriodId}
+                reviewDayId={reviewDayId}
               />
             )}
           </div>

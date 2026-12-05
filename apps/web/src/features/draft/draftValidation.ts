@@ -8,6 +8,7 @@ export type DraftIssue = {
   code: string;
   message: string;
   path?: string;
+  details?: Record<string, unknown>;
   source: 'schema' | 'domain';
 };
 
@@ -44,6 +45,7 @@ export function getDraftIssues(draft: InstanceDraft): DraftIssue[] {
 
   return domainErrors.map((domainError) => ({
     code: domainError.code,
+    details: domainError.details,
     message: domainError.message ?? 'Input failed semantic validation.',
     source: 'domain' as const
   }));

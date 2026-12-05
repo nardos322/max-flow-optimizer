@@ -10,6 +10,7 @@ export function MedicsList({
   dispatch,
   instanceDraft,
   reviewPeriodId,
+  reviewDayId,
   expandedMedicId,
   onToggleMedic,
   onEditMedic
@@ -18,6 +19,7 @@ export function MedicsList({
   dispatch: Dispatch<AppAction>;
   instanceDraft: InstanceDraft;
   reviewPeriodId: string | null;
+  reviewDayId: string | null;
   expandedMedicId: string | null;
   onToggleMedic: (id: string) => void;
   onEditMedic: (medicId: string) => void;
@@ -36,6 +38,7 @@ export function MedicsList({
           medic={medic}
           selectedDays={availabilityByMedic.get(medic.id) ?? new Set<string>()}
           reviewPeriodId={reviewPeriodId}
+          reviewDayId={reviewDayId}
           expanded={expandedMedicId === medic.id}
           onToggle={() => onToggleMedic(medic.id)}
           onEditMedic={onEditMedic}

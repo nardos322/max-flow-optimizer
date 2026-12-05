@@ -6,6 +6,8 @@ import { Field, Panel, PrimaryButton, SelectInput } from '../../../shared/ui/ind
 
 export function SolveActionsPanel({
   draftIssue,
+  recovery,
+  onRecover,
   isSolving,
   lastSolveError,
   optimizationObjective,
@@ -13,6 +15,8 @@ export function SolveActionsPanel({
   onRunSolve
 }: {
   draftIssue: DraftIssue | null;
+  recovery: { message: string; label: string } | null;
+  onRecover: () => void;
   isSolving: boolean;
   lastSolveError: ApiErrorDetails | null;
   optimizationObjective: OptimizationObjectiveV1;
@@ -38,7 +42,14 @@ export function SolveActionsPanel({
         </PrimaryButton>
       </div>
 
-      {draftIssue ? <p className="mt-3 break-words text-sm text-amber-800">{describeIssue(draftIssue)}</p> : null}
+      {draftIssue ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="min-w-0 break-words text-sm text-amber-800">{recovery?.message ?? describeIssue(draftIssue)}</p>
+          {recovery ? (
+            <PrimaryButton type="button" tone="neutral" onClick={onRecover}>{recovery.label}</PrimaryButton>
+          ) : null}
+        </div>
+      ) : null}
       {lastSolveError ? (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
           <p role="alert" className="font-semibold">No se pudo resolver el calendario.</p>

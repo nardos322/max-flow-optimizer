@@ -11,13 +11,15 @@ export function AvailabilityByPeriod({
   instanceDraft,
   medicId,
   selectedDays,
-  reviewPeriodId
+  reviewPeriodId,
+  reviewDayId
 }: {
   dispatch: Dispatch<AppAction>;
   instanceDraft: InstanceDraft;
   medicId: string;
   selectedDays: Set<string>;
   reviewPeriodId: string | null;
+  reviewDayId: string | null;
 }) {
   const days = new Map(instanceDraft.days.map(({ id, date }) => [id, date]));
   const periods = reviewPeriodId
@@ -47,9 +49,13 @@ export function AvailabilityByPeriod({
               {[...period.dayIds].sort((left, right) => (days.get(left) ?? left).localeCompare(days.get(right) ?? right)).map((dayId) => (
                 <label
                   key={dayId}
-                  className="flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-slate-50"
+                  className={`flex min-h-10 cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1 text-sm hover:bg-slate-50 ${dayId === reviewDayId ? 'bg-amber-50 ring-1 ring-amber-300' : ''}`}
                 >
-                  <span className="min-w-0 break-words text-slate-700">{days.has(dayId) ? formatGuardDate(days.get(dayId)!, true) : 'Fecha no encontrada'}</span>
+                  <span className="min-w-0 break-words text-slate-700">
+                    {days.has(dayId) ? formatGuardDate(days.get(dayId)!, true) : 'Fecha no encontrada'}
+                    {dayId === reviewDayId ? <span className="ml-2 font-medium text-amber-900">Fecha sin cubrir</span> : null}
+                    {reviewDayId && dayId !== reviewDayId ? <span className="ml-2 text-slate-600">{selectedDays.has(dayId) ? 'Disponible' : 'No disponible'}</span> : null}
+                  </span>
                   <input
                     type="checkbox"
                     className="h-4 w-4 shrink-0 accent-cyan-700"
