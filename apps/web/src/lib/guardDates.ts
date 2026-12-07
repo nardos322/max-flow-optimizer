@@ -4,6 +4,12 @@ import type { InstanceDraft } from '../types.js';
 type GuardDate = InstanceDraft['days'][number];
 
 const dayFormatter = new Intl.DateTimeFormat('es-AR', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const weekdayFormatter = new Intl.DateTimeFormat('es-AR', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'UTC'
+});
 const fullDateFormatter = new Intl.DateTimeFormat('es-AR', {
   day: 'numeric',
   month: 'long',
@@ -15,11 +21,18 @@ export function compareGuardDates(left: GuardDate, right: GuardDate): number {
   return left.date.localeCompare(right.date) || left.id.localeCompare(right.id);
 }
 
-export function formatGuardDate(date: string, includeYear = false): string {
-  const formatter = includeYear ? fullDateFormatter : dayFormatter;
+function formatDate(date: string, formatter: Intl.DateTimeFormat): string {
   const value = new Date(date + 'T00:00:00Z');
   if (!DaySchema.shape.date.safeParse(date).success) return date || 'Fecha sin definir';
   return formatter.format(value);
+}
+
+export function formatGuardDate(date: string, includeYear = false): string {
+  return formatDate(date, includeYear ? fullDateFormatter : dayFormatter);
+}
+
+export function formatGuardDateWithWeekday(date: string): string {
+  return formatDate(date, weekdayFormatter);
 }
 
 export function summarizeGuardDates(dates: GuardDate[]): string {

@@ -24,21 +24,21 @@ export function SolveActionsPanel({
   onRunSolve: () => void;
 }) {
   return (
-    <Panel title="Resolución">
+    <Panel title="Generación del calendario">
       <div className="flex flex-wrap items-end gap-3">
-        <Field label="Modo de resolución">
+        <Field label="Objetivo">
           <SelectInput
             value={optimizationObjective}
             onChange={(event) => onOptimizationObjectiveChange(event.target.value as OptimizationObjectiveV1)}
             disabled={isSolving}
           >
-            <option value="none">Factibilidad</option>
-            <option value="fairness">Equidad</option>
+            <option value="none">Cubrir guardias</option>
+            <option value="fairness">Equilibrar la carga</option>
           </SelectInput>
         </Field>
 
         <PrimaryButton type="button" disabled={Boolean(draftIssue) || isSolving} onClick={onRunSolve}>
-          {isSolving ? 'Resolviendo…' : optimizationObjective === 'fairness' ? 'Resolver con equidad' : 'Resolver instancia'}
+          {isSolving ? 'Generando…' : 'Generar calendario'}
         </PrimaryButton>
       </div>
 
@@ -52,7 +52,7 @@ export function SolveActionsPanel({
       ) : null}
       {lastSolveError ? (
         <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
-          <p role="alert" className="font-semibold">No se pudo resolver el calendario.</p>
+          <p role="alert" className="font-semibold">No se pudo generar el calendario.</p>
           <details className="mt-2">
             <summary className="cursor-pointer font-medium">Detalles técnicos</summary>
             <p className="mt-2 break-words">{lastSolveError.code}: {lastSolveError.message}</p>

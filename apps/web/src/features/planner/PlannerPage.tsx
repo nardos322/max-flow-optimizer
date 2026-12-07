@@ -49,17 +49,17 @@ export function PlannerPage() {
   const status = state.lastSolveError
     ? { tone: 'error', label: 'Error' } as const
     : isSolving
-      ? { tone: 'draft', label: 'Resolviendo' } as const
+      ? { tone: 'draft', label: 'Generando calendario' } as const
       : result?.feasible
-        ? { tone: 'feasible', label: 'Factible' } as const
+        ? { tone: 'feasible', label: 'Cobertura completa' } as const
         : result
-          ? { tone: 'infeasible', label: 'Infactible' } as const
+          ? { tone: 'infeasible', label: 'Quedan guardias sin cubrir' } as const
           : { tone: 'draft', label: 'Borrador' } as const;
 
   return (
     <PageSection
       title="Planificador"
-      description="Resuelve el calendario y revisa la cobertura de guardias."
+      description="Genera el calendario y revisa la cobertura de guardias."
       actions={<span role="status"><Badge tone={status.tone}>{status.label}</Badge></span>}
     >
       <InputSummaryPanel summaryRef={summaryRef} instanceDraft={state.instanceDraft} draftIssues={draftIssues} />
@@ -101,8 +101,8 @@ export function PlannerPage() {
               />
             ) : null}
           </section>
-          <MetricsPanel result={result} />
           {result.feasible ? <AssignmentResultPanel assignmentRows={buildAssignmentRows(state.instanceDraft, result)} /> : null}
+          <MetricsPanel result={result} />
         </>
       ) : null}
     </PageSection>

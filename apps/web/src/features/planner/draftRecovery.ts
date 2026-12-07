@@ -39,11 +39,11 @@ export function getDraftRecovery(issue: DraftIssue, draft: InstanceDraft): Draft
   if (issue.code === 'MINITEMS') {
     switch (issue.path) {
       case 'periods':
-        return { message: 'Agrega al menos un período para resolver el calendario.', label: 'Crear período', target: { kind: 'period', id: null } };
+        return { message: 'Agrega al menos un período para generar el calendario.', label: 'Crear período', target: { kind: 'period', id: null } };
       case 'days':
-        return { message: 'Agrega al menos una fecha para resolver el calendario.', label: 'Agregar fecha', target: { kind: 'day', id: null } };
+        return { message: 'Agrega al menos una fecha para generar el calendario.', label: 'Agregar fecha', target: { kind: 'day', id: null } };
       case 'medics':
-        return { message: 'Agrega al menos un médico para resolver el calendario.', label: 'Crear médico', target: { kind: 'medic', id: null } };
+        return { message: 'Agrega al menos un médico para generar el calendario.', label: 'Crear médico', target: { kind: 'medic', id: null } };
     }
     const period = draft.periods[Number(index)];
     if (field === 'periods' && property === 'dayIds' && period) {
