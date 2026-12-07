@@ -64,7 +64,7 @@ export function AppHeader() {
               }
             }}
           >
-            <option value="" disabled>Cargar ejemplo</option>
+            <option value="" disabled hidden>Cargar ejemplo</option>
             <option value="feasible">Cobertura completa</option>
             <option value="infeasible">Guardias sin cubrir</option>
           </SelectInput>
