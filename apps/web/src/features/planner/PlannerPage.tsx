@@ -23,14 +23,18 @@ export function PlannerPage() {
   const draftIssue = draftIssues[0] ?? null;
   const recovery = draftIssue && getDraftRecovery(draftIssue, state.instanceDraft);
 
+  function focusDraftField(field: 'instanceId' | 'maxDaysPerMedic') {
+    const summary = summaryRef.current;
+    if (!summary) return;
+    summary.open = true;
+    summary.querySelector<HTMLInputElement>(`input[name="${field}"]`)?.focus();
+  }
+
   function openRecovery() {
     if (!recovery) return;
     const { target } = recovery;
     if (target.kind === 'metadata') {
-      if (summaryRef.current) {
-        summaryRef.current.open = true;
-        summaryRef.current.querySelector<HTMLInputElement>(`input[name="${target.field}"]`)?.focus();
-      }
+      focusDraftField(target.field);
     } else {
       // The dialog restores focus to this persistent way back to the Planner on close.
       document.getElementById('nav-planner')?.focus();
@@ -49,17 +53,17 @@ export function PlannerPage() {
   const status = state.lastSolveError
     ? { tone: 'error', label: 'Error' } as const
     : isSolving
-      ? { tone: 'draft', label: 'Resolviendo' } as const
+      ? { tone: 'draft', label: 'Generando calendario' } as const
       : result?.feasible
-        ? { tone: 'feasible', label: 'Factible' } as const
+        ? { tone: 'feasible', label: 'Cobertura completa' } as const
         : result
-          ? { tone: 'infeasible', label: 'Infactible' } as const
+          ? { tone: 'infeasible', label: 'Quedan guardias sin cubrir' } as const
           : { tone: 'draft', label: 'Borrador' } as const;
 
   return (
     <PageSection
       title="Planificador"
-      description="Resuelve el calendario y revisa la cobertura de guardias."
+      description="Genera el calendario y revisa la cobertura de guardias."
       actions={<span role="status"><Badge tone={status.tone}>{status.label}</Badge></span>}
     >
       <InputSummaryPanel summaryRef={summaryRef} instanceDraft={state.instanceDraft} draftIssues={draftIssues} />
@@ -95,14 +99,17 @@ export function PlannerPage() {
             {optimization ? <OptimizationPanel optimization={optimization} /> : null}
             {!result.feasible ? (
               <DiagnosticsPanel
-                diagnostics={result.diagnostics}
+                result={result}
                 draft={state.instanceDraft}
+                onReviewMaximum={() => focusDraftField('maxDaysPerMedic')}
+                onAddMedic={() => dispatch({ type: 'openDraftEditor', editor: { kind: 'medic', id: null } })}
+                onReviewRoster={() => dispatch({ type: 'setActiveSection', section: 'medics' })}
                 onReviewPeriod={(periodId, dayId) => dispatch({ type: 'reviewAvailability', periodId, dayId })}
               />
             ) : null}
           </section>
-          <MetricsPanel result={result} />
           {result.feasible ? <AssignmentResultPanel assignmentRows={buildAssignmentRows(state.instanceDraft, result)} /> : null}
+          <MetricsPanel result={result} objective={state.optimizationObjective} />
         </>
       ) : null}
     </PageSection>

@@ -65,7 +65,7 @@ export function InputSummaryPanel({
           draftIssue ? 'border-amber-200 bg-amber-50 text-amber-800' : 'border-emerald-200 bg-emerald-50 text-emerald-800'
         }`}
       >
-        <p>{draftIssue ? getDraftRecovery(draftIssue, instanceDraft)?.message ?? describeIssue(draftIssue) : 'Listo para resolver.'}</p>
+        <p>{draftIssue ? getDraftRecovery(draftIssue, instanceDraft)?.message ?? describeIssue(draftIssue) : 'Listo para generar el calendario.'}</p>
         {draftIssues.length > 1 ? (
           <ul className="mt-3 list-disc space-y-1 pl-5 text-xs">
             {draftIssues.slice(1, 4).map((issue, index) => (

@@ -1,18 +1,19 @@
-import type { SolveResponseV1 } from '@maxflow/contracts/v1';
+import type { OptimizationObjectiveV1, SolveResponseV1 } from '@maxflow/contracts/v1';
 
-export function MetricsPanel({ result }: { result: SolveResponseV1 }) {
+export function MetricsPanel({ result, objective }: { result: SolveResponseV1; objective: OptimizationObjectiveV1 }) {
+  const optimization = result.optimization;
   const items = [
+    ...(result.createdAt ? [{ label: 'Fecha de ejecución', value: new Date(result.createdAt).toLocaleString('es-AR') }] : []),
+    { label: 'Objetivo', value: objective === 'fairness' ? 'Equilibrar la carga' : 'Cubrir guardias' },
+    { label: 'Tiempo de cálculo', value: result.stats.runtimeMs + ' ms' },
     { label: 'Nodos del grafo', value: result.stats.nodes },
     { label: 'Aristas del grafo', value: result.stats.edges },
-    { label: 'Tiempo del motor', value: result.stats.runtimeMs + ' ms' },
-    ...(result.optimization ? [
-      { label: 'Objetivo', value: result.optimization.objective },
-      { label: 'Diferencia de carga (spread)', value: result.optimization.spread },
-      { label: 'Puntuación (score)', value: result.optimization.score },
-      { label: 'Costo total', value: result.optimization.totalCost }
+    ...(optimization ? [
+      { label: 'Diferencia entre médicos', value: `${optimization.spread} ${optimization.spread === 1 ? 'guardia' : 'guardias'}` },
+      { label: 'Puntuación', value: optimization.score },
+      { label: 'Costo total', value: optimization.totalCost }
     ] : []),
-    ...(result.runId ? [{ label: 'ID de corrida', value: result.runId }] : []),
-    ...(result.createdAt ? [{ label: 'Fecha de corrida', value: result.createdAt }] : [])
+    ...(result.runId ? [{ label: 'ID de ejecución', value: result.runId }] : [])
   ];
 
   return (
@@ -27,8 +28,8 @@ export function MetricsPanel({ result }: { result: SolveResponseV1 }) {
         ))}
       </dl>
       {!result.feasible ? (
-        <div className="mt-4 text-sm">
-          <h4 className="font-medium text-slate-900">Diagnóstico del motor</h4>
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer font-medium text-slate-900">Ver diagnóstico completo</summary>
           <pre
             tabIndex={0}
             aria-label="Diagnóstico completo"
@@ -36,7 +37,7 @@ export function MetricsPanel({ result }: { result: SolveResponseV1 }) {
           >
             {JSON.stringify(result.diagnostics, null, 2)}
           </pre>
-        </div>
+        </details>
       ) : null}
     </details>
   );
